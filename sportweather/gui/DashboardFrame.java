@@ -76,6 +76,11 @@ public class DashboardFrame extends JFrame {
             new FacilitiesFrame();
         });
 
+		// Sports Equipment Button
+        equipmentButton.addActionListener(e -> {
+            new EquipmentFrame();
+        });
+
 		// Logout
 		logoutButton.addActionListener(e -> {
 			dispose();
