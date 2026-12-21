@@ -6,26 +6,28 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
-import sportweather.model.WeatherData;
 import sportweather.model.SportsActivity;
-import sportweather.service.WeatherService;
+import sportweather.model.WeatherData;
 import sportweather.service.SportsRecommendationService;
+import sportweather.service.WeatherService;
 import sportweather.util.UITheme;
+import sportweather.util.VectorIcons;
 
 public class RecommendationFrame extends JFrame {
 
 	private JTextField cityField;
 	private JButton searchButton;
 	private JPanel recommendationPanel;
-	private JLabel weatherLabel;
+	private JLabel weatherSummaryLabel;
+	private JLabel weatherConditionPill;
 
-	private WeatherService weatherService;
-	private SportsRecommendationService recommendationService;
+	private final WeatherService weatherService;
+	private final SportsRecommendationService recommendationService;
 
 	public RecommendationFrame() {
 		setTitle("SportWeather - Sports Recommendation");
-		setSize(940, 680);
-		setMinimumSize(new Dimension(780, 560));
+		setSize(980, 680);
+		setMinimumSize(new Dimension(800, 540));
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLocationRelativeTo(null);
 
@@ -33,100 +35,88 @@ public class RecommendationFrame extends JFrame {
 		recommendationService = new SportsRecommendationService();
 
 		JPanel root = new JPanel(new BorderLayout());
-		root.setBackground(UITheme.BG_LIGHT);
+		root.setBackground(UITheme.CANVAS);
 
-		// Header Banner
-		root.add(UITheme.createHeaderPanel(
-				"Sports Recommendation",
-				"Activity suggestions tailored to live weather, temperature, wind, and UV index"
-		), BorderLayout.NORTH);
+		// Compact single-row top bar
+		JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+		topActions.setOpaque(false);
+		cityField = UITheme.createTextField(18);
+		cityField.setText("Bangi, Selangor");
+		cityField.setPreferredSize(new Dimension(210, 36));
+		searchButton = UITheme.primaryButton("Get Recommendations", VectorIcons.Type.SEARCH);
+		JButton backButton = UITheme.ghostButton("Back", VectorIcons.Type.ARROW_LEFT);
+		topActions.add(cityField);
+		topActions.add(searchButton);
+		topActions.add(backButton);
 
-		JPanel body = new JPanel(new BorderLayout(12, 12));
-		body.setBackground(UITheme.BG_LIGHT);
-		body.setBorder(BorderFactory.createEmptyBorder(14, 18, 12, 18));
+		root.add(UITheme.createTopBar("Sports Recommendations", VectorIcons.Type.RECOMMEND, topActions), BorderLayout.NORTH);
 
-		// Search Toolbar Card
-		JPanel topStack = new JPanel(new BorderLayout(0, 10));
-		topStack.setOpaque(false);
+		JPanel body = new JPanel(new BorderLayout(0, 14));
+		body.setBackground(UITheme.CANVAS);
+		body.setBorder(BorderFactory.createEmptyBorder(20, 22, 22, 22));
 
-		JPanel searchCard = UITheme.createCardPanel(new Insets(10, 14, 10, 14));
-		searchCard.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 0));
+		// Compact weather context strip
+		JPanel contextCard = UITheme.createCard(new Insets(14, 18, 14, 18));
+		contextCard.setLayout(new BorderLayout(12, 0));
+		weatherSummaryLabel = new JLabel("Enter a city to match sports to live weather.");
+		weatherSummaryLabel.setFont(UITheme.font(Font.PLAIN, 13));
+		weatherSummaryLabel.setForeground(UITheme.INK_SECONDARY);
+		weatherConditionPill = UITheme.createPill("Ready", UITheme.SURFACE_HOVER, UITheme.INK_MUTED);
+		contextCard.add(weatherSummaryLabel, BorderLayout.CENTER);
+		contextCard.add(weatherConditionPill, BorderLayout.EAST);
+		body.add(contextCard, BorderLayout.NORTH);
 
-		JLabel enterLbl = new JLabel("Enter City:");
-		enterLbl.setFont(UITheme.font(Font.BOLD, 13));
-		cityField = new JTextField("Bangi, Selangor", 22);
-		UITheme.styleField(cityField);
-		searchButton = new JButton("Get Recommendations");
-		UITheme.stylePrimaryButton(searchButton);
-
-		searchCard.add(enterLbl);
-		searchCard.add(cityField);
-		searchCard.add(searchButton);
-
-		// Weather Summary Bar
-		JPanel summaryCard = UITheme.createCardPanel(new Insets(10, 14, 10, 14));
-		summaryCard.setLayout(new BorderLayout());
-		weatherLabel = new JLabel("Enter a city to get sports recommendations.", SwingConstants.CENTER);
-		weatherLabel.setFont(UITheme.font(Font.PLAIN, 14));
-		weatherLabel.setForeground(UITheme.TEXT_MUTED);
-		summaryCard.add(weatherLabel, BorderLayout.CENTER);
-
-		topStack.add(searchCard, BorderLayout.NORTH);
-		topStack.add(summaryCard, BorderLayout.SOUTH);
-		body.add(topStack, BorderLayout.NORTH);
-
-		// Recommendation List
+		// Activity Cards List
 		recommendationPanel = new JPanel();
 		recommendationPanel.setLayout(new BoxLayout(recommendationPanel, BoxLayout.Y_AXIS));
-		recommendationPanel.setBackground(UITheme.BG_LIGHT);
+		recommendationPanel.setBackground(UITheme.CANVAS);
 
-		JScrollPane scrollPane = new JScrollPane(recommendationPanel);
-		scrollPane.setBorder(BorderFactory.createEmptyBorder());
-		scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-		body.add(scrollPane, BorderLayout.CENTER);
-
-		// Footer
-		JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
-		footer.setBackground(UITheme.BG_LIGHT);
-		JButton backButton = new JButton("Back to Dashboard");
-		UITheme.styleSecondaryButton(backButton);
-		footer.add(backButton);
-		body.add(footer, BorderLayout.SOUTH);
+		JScrollPane scroll = new JScrollPane(recommendationPanel);
+		UITheme.styleCanvasScrollPane(scroll);
+		body.add(scroll, BorderLayout.CENTER);
 
 		root.add(body, BorderLayout.CENTER);
 		add(root);
+
+		showEmptyState("Enter a city to see matched sports.");
 
 		searchButton.addActionListener(e -> getRecommendations());
 		cityField.addActionListener(e -> getRecommendations());
 		backButton.addActionListener(e -> dispose());
 	}
 
+	private void showEmptyState(String msg) {
+		recommendationPanel.removeAll();
+		JPanel empty = UITheme.createCard(new Insets(36, 24, 36, 24));
+		empty.setLayout(new GridBagLayout());
+		empty.setMaximumSize(new Dimension(Integer.MAX_VALUE, 140));
+		JLabel lbl = new JLabel(msg);
+		lbl.setFont(UITheme.font(Font.PLAIN, 13));
+		lbl.setForeground(UITheme.INK_MUTED);
+		lbl.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 24));
+		empty.add(lbl);
+		recommendationPanel.add(empty);
+		recommendationPanel.revalidate();
+		recommendationPanel.repaint();
+	}
+
 	private void getRecommendations() {
 		String city = cityField.getText().trim();
 		if (city.isEmpty()) {
-			JOptionPane.showMessageDialog(
-					this,
-					"Please enter a city name.",
-					"Missing City",
-					JOptionPane.WARNING_MESSAGE
-			);
+			JOptionPane.showMessageDialog(this, "Please enter a city name.", "Missing City", JOptionPane.WARNING_MESSAGE);
 			return;
 		}
 
 		searchButton.setEnabled(false);
 		searchButton.setText("Loading...");
-		weatherLabel.setText("Fetching weather information...");
-		weatherLabel.setForeground(UITheme.PRIMARY);
-		recommendationPanel.removeAll();
-		recommendationPanel.revalidate();
-		recommendationPanel.repaint();
+		weatherSummaryLabel.setText("Fetching live weather for " + city + "...");
 
 		SwingWorker<RecommendationResult, Void> worker = new SwingWorker<RecommendationResult, Void>() {
 			@Override
 			protected RecommendationResult doInBackground() throws Exception {
 				WeatherData weather = weatherService.getWeather(city);
-				List<SportsActivity> recommendations = recommendationService.getRecommendations(weather);
-				return new RecommendationResult(weather, recommendations);
+				List<SportsActivity> recs = recommendationService.getRecommendations(weather);
+				return new RecommendationResult(weather, recs);
 			}
 
 			@Override
@@ -135,24 +125,21 @@ public class RecommendationFrame extends JFrame {
 				searchButton.setText("Get Recommendations");
 
 				try {
-					RecommendationResult result = get();
-					weatherLabel.setForeground(UITheme.TEXT_PRIMARY);
-					weatherLabel.setText(String.format(
+					RecommendationResult r = get();
+					WeatherData w = r.weather;
+					weatherSummaryLabel.setForeground(UITheme.INK);
+					weatherSummaryLabel.setText(String.format(
 							Locale.US,
-							"<html><center><b>City:</b> %s &nbsp; | &nbsp; <b>Temperature:</b> %.1f °C &nbsp; | &nbsp; <b>Condition:</b> %s &nbsp; | &nbsp; <b>UV:</b> %.1f</center></html>",
-							result.weather.getLocation(),
-							result.weather.getTemperature(),
-							result.weather.getCondition(),
-							result.weather.getUvIndex()
+							"<html><b>%s</b> &nbsp;\u00b7&nbsp; %.1f °C &nbsp;\u00b7&nbsp; UV %.1f &nbsp;\u00b7&nbsp; Wind %.1f kph</html>",
+							w.getLocation(), w.getTemperature(), w.getUvIndex(), w.getWindSpeed()
 					));
-					displayRecommendations(result.recommendations);
+					weatherConditionPill.setText(w.getCondition());
+					displayRecommendations(r.recommendations);
 				} catch (InterruptedException ex) {
 					Thread.currentThread().interrupt();
-					weatherLabel.setText("Request was interrupted.");
-					JOptionPane.showMessageDialog(RecommendationFrame.this, "Request was interrupted.");
 				} catch (ExecutionException ex) {
-					weatherLabel.setText("Unable to load weather data.");
-					weatherLabel.setForeground(UITheme.DANGER);
+					weatherSummaryLabel.setForeground(UITheme.RISK);
+					weatherSummaryLabel.setText("Unable to fetch live weather data.");
 					JOptionPane.showMessageDialog(
 							RecommendationFrame.this,
 							"Unable to get recommendations: " + ex.getCause().getMessage(),
@@ -168,55 +155,71 @@ public class RecommendationFrame extends JFrame {
 	private void displayRecommendations(List<SportsActivity> recommendations) {
 		recommendationPanel.removeAll();
 
-		for (SportsActivity activity : recommendations) {
-			boolean isIndoor = activity.getActivityType().toLowerCase(Locale.US).contains("indoor");
-			Color accent = isIndoor ? UITheme.PRIMARY : UITheme.SUCCESS;
-			Color badgeBg = isIndoor ? UITheme.BADGE_BLUE_BG : UITheme.BADGE_GREEN_BG;
-			Color badgeFg = isIndoor ? UITheme.PRIMARY_DARK : UITheme.SUCCESS_DARK;
+		if (recommendations == null || recommendations.isEmpty()) {
+			showEmptyState("No recommendations returned for this weather.");
+			return;
+		}
 
-			JPanel card = new JPanel();
-			card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-			card.setBackground(UITheme.CARD_BG);
-			card.setBorder(BorderFactory.createCompoundBorder(
-					BorderFactory.createMatteBorder(0, 5, 1, 1, accent),
-					BorderFactory.createEmptyBorder(14, 16, 14, 16)
+		for (SportsActivity activity : recommendations) {
+			boolean indoor = activity.getActivityType().toLowerCase(Locale.US).contains("indoor");
+
+			JPanel card = UITheme.createCard(new Insets(16, 20, 16, 20));
+			card.setLayout(new BorderLayout(16, 0));
+			card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 118));
+
+			JPanel iconChip = UITheme.createSurface(
+					10,
+					indoor ? UITheme.ACCENT_SOFT : UITheme.GOOD_SOFT,
+					null,
+					new Insets(11, 11, 11, 11)
+			);
+			iconChip.setLayout(new GridBagLayout());
+			iconChip.add(new JLabel(VectorIcons.of(
+					indoor ? VectorIcons.Type.FACILITIES : VectorIcons.Type.RECOMMEND,
+					20,
+					indoor ? UITheme.ACCENT : UITheme.GOOD
+			)));
+			JPanel iconWrap = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 6));
+			iconWrap.setOpaque(false);
+			iconWrap.add(iconChip);
+
+			JPanel copy = new JPanel();
+			copy.setLayout(new BoxLayout(copy, BoxLayout.Y_AXIS));
+			copy.setOpaque(false);
+
+			JLabel name = new JLabel(activity.getActivityName());
+			name.setFont(UITheme.font(Font.BOLD, 16));
+			name.setForeground(UITheme.INK);
+			name.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+			JLabel desc = new JLabel(activity.getDescription() + "  \u00b7  " + activity.getDurationMinutes() + " min");
+			desc.setFont(UITheme.font(Font.PLAIN, 13));
+			desc.setForeground(UITheme.INK_SECONDARY);
+			desc.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+			JLabel advice = new JLabel("<html>" + activity.getWeatherAdvice() + "</html>");
+			advice.setFont(UITheme.font(Font.PLAIN, 12));
+			advice.setForeground(UITheme.INK_MUTED);
+			advice.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+			copy.add(name);
+			copy.add(Box.createVerticalStrut(4));
+			copy.add(desc);
+			copy.add(Box.createVerticalStrut(4));
+			copy.add(advice);
+
+			JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 8));
+			right.setOpaque(false);
+			right.add(UITheme.createPill(
+					indoor ? "Indoor" : "Outdoor",
+					indoor ? UITheme.ACCENT_SOFT : UITheme.GOOD_SOFT,
+					indoor ? UITheme.ACCENT_DARK : UITheme.GOOD_DARK
 			));
 
-			JPanel headerRow = new JPanel(new BorderLayout(10, 0));
-			headerRow.setOpaque(false);
-			headerRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+			card.add(iconWrap, BorderLayout.WEST);
+			card.add(copy, BorderLayout.CENTER);
+			card.add(right, BorderLayout.EAST);
 
-			JLabel nameLabel = new JLabel(activity.getActivityName());
-			nameLabel.setFont(UITheme.font(Font.BOLD, 17));
-			nameLabel.setForeground(UITheme.NAVY);
-
-			JLabel typeBadge = UITheme.createBadge(activity.getActivityType(), badgeBg, badgeFg);
-			headerRow.add(nameLabel, BorderLayout.CENTER);
-			headerRow.add(typeBadge, BorderLayout.EAST);
-
-			JLabel durationLabel = new JLabel("Recommended Duration: " + activity.getDurationMinutes() + " minutes");
-			durationLabel.setFont(UITheme.font(Font.BOLD, 12));
-			durationLabel.setForeground(UITheme.TEXT_MUTED);
-			durationLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-			JLabel descriptionLabel = new JLabel("<html><b>Description:</b> " + activity.getDescription() + "</html>");
-			descriptionLabel.setFont(UITheme.font(Font.PLAIN, 13));
-			descriptionLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-			JLabel adviceLabel = new JLabel("<html><b>Weather Advice:</b> " + activity.getWeatherAdvice() + "</html>");
-			adviceLabel.setFont(UITheme.font(Font.PLAIN, 13));
-			adviceLabel.setForeground(UITheme.TEXT_MUTED);
-			adviceLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-			card.add(headerRow);
-			card.add(Box.createVerticalStrut(6));
-			card.add(durationLabel);
-			card.add(Box.createVerticalStrut(6));
-			card.add(descriptionLabel);
-			card.add(Box.createVerticalStrut(4));
-			card.add(adviceLabel);
-
-			card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 145));
 			recommendationPanel.add(card);
 			recommendationPanel.add(Box.createVerticalStrut(10));
 		}
@@ -226,8 +229,8 @@ public class RecommendationFrame extends JFrame {
 	}
 
 	private static class RecommendationResult {
-		WeatherData weather;
-		List<SportsActivity> recommendations;
+		final WeatherData weather;
+		final List<SportsActivity> recommendations;
 
 		RecommendationResult(WeatherData weather, List<SportsActivity> recommendations) {
 			this.weather = weather;

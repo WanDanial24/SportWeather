@@ -11,6 +11,7 @@ import sportweather.model.SportsFacility;
 import sportweather.service.FacilityService;
 import sportweather.util.ImageLoaderUtil;
 import sportweather.util.UITheme;
+import sportweather.util.VectorIcons;
 
 public class FacilitiesFrame extends JFrame {
 
@@ -19,77 +20,77 @@ public class FacilitiesFrame extends JFrame {
 
 	private JTextField searchField;
 	private JComboBox<String> categoryFilterBox;
+	private JLabel countLabel;
 
 	// Detail Preview Components (Image + Description)
 	private JLabel previewImageLabel;
 	private JLabel previewNameLabel;
 	private JLabel previewMetaLabel;
 	private JLabel previewPriceLabel;
-	private JLabel previewStatusLabel;
+	private JLabel previewStatusPill;
 	private JTextArea previewDescriptionArea;
 
 	public FacilitiesFrame() {
-
 		setTitle("SportWeather - Sports Facilities");
-		setSize(1080, 660);
-		setMinimumSize(new Dimension(920, 560));
+		setSize(1100, 680);
+		setMinimumSize(new Dimension(940, 580));
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-		// Root Container with Header Banner
 		JPanel root = new JPanel(new BorderLayout());
-		root.setBackground(UITheme.BG_LIGHT);
-		root.add(UITheme.createHeaderPanel(
-				"Sports Facilities Management",
-				"Browse courts and venues, filter by sport type, and manage rental listings"
-		), BorderLayout.NORTH);
+		root.setBackground(UITheme.CANVAS);
 
-		// Main Panel
-		JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
-		mainPanel.setBackground(UITheme.BG_LIGHT);
-		mainPanel.setBorder(BorderFactory.createEmptyBorder(14, 18, 12, 18));
+		// Compact single-row top bar with primary Add action
+		JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+		topActions.setOpaque(false);
+		JButton addButton = UITheme.primaryButton("Add Facility", VectorIcons.Type.PLUS);
+		JButton refreshButton = UITheme.secondaryButton("Refresh", VectorIcons.Type.REFRESH);
+		JButton backButton = UITheme.ghostButton("Back", VectorIcons.Type.ARROW_LEFT);
+		topActions.add(refreshButton);
+		topActions.add(addButton);
+		topActions.add(backButton);
 
-		// =====================================
-		// SEARCH TOOLBAR CARD
-		// =====================================
-		JPanel searchPanel = UITheme.createCardPanel(new Insets(10, 14, 10, 14));
-		searchPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 0));
+		root.add(UITheme.createTopBar("Sports Facilities", VectorIcons.Type.FACILITIES, topActions), BorderLayout.NORTH);
 
-		JLabel searchLbl = new JLabel("Search:");
-		searchLbl.setFont(UITheme.font(Font.BOLD, 13));
-		searchPanel.add(searchLbl);
-		searchField = new JTextField(20);
-		UITheme.styleField(searchField);
-		searchPanel.add(searchField);
+		// Main workspace: Table Card (center) + Detail Preview Card (east)
+		JPanel workspace = new JPanel(new BorderLayout(16, 0));
+		workspace.setBackground(UITheme.CANVAS);
+		workspace.setBorder(BorderFactory.createEmptyBorder(20, 22, 22, 22));
 
-		JLabel catLbl = new JLabel("Category:");
-		catLbl.setFont(UITheme.font(Font.BOLD, 13));
-		searchPanel.add(catLbl);
+		// LEFT: Unified Table Card with inline filter toolbar
+		JPanel tableCard = UITheme.createCard(new Insets(14, 16, 14, 16));
+		tableCard.setLayout(new BorderLayout(0, 12));
+
+		JPanel filterBar = new JPanel(new BorderLayout(10, 0));
+		filterBar.setOpaque(false);
+
+		JPanel filterLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+		filterLeft.setOpaque(false);
+		searchField = UITheme.createTextField(16);
+		searchField.setPreferredSize(new Dimension(200, 36));
 		categoryFilterBox = new JComboBox<>();
+		categoryFilterBox.setPreferredSize(new Dimension(135, 36));
 		UITheme.styleComboBox(categoryFilterBox);
-		searchPanel.add(categoryFilterBox);
+		JButton searchButton = UITheme.secondaryButton("Search", VectorIcons.Type.SEARCH);
+		JButton clearButton = UITheme.ghostButton("Show All", null);
 
-		JButton searchButton = new JButton("Search");
-		UITheme.stylePrimaryButton(searchButton);
-		JButton clearButton = new JButton("Show All");
-		UITheme.styleSecondaryButton(clearButton);
-		searchPanel.add(searchButton);
-		searchPanel.add(clearButton);
+		filterLeft.add(searchField);
+		filterLeft.add(categoryFilterBox);
+		filterLeft.add(searchButton);
+		filterLeft.add(clearButton);
 
-		mainPanel.add(searchPanel, BorderLayout.NORTH);
+		countLabel = new JLabel("");
+		countLabel.setFont(UITheme.font(Font.PLAIN, 12));
+		countLabel.setForeground(UITheme.INK_MUTED);
+		JPanel countWrap = new JPanel(new GridBagLayout());
+		countWrap.setOpaque(false);
+		countWrap.add(countLabel);
 
-		// =====================================
-		// TABLE (LEFT) + DETAIL PREVIEW (RIGHT)
-		// =====================================
-		String[] columns = {
-				"ID",
-				"Facility Name",
-				"Sport Type",
-				"Location",
-				"Price / Hour",
-				"Availability"
-		};
+		filterBar.add(filterLeft, BorderLayout.WEST);
+		filterBar.add(countWrap, BorderLayout.EAST);
+		tableCard.add(filterBar, BorderLayout.NORTH);
 
+		String[] columns = {"ID", "Facility Name", "Sport Type", "Location", "Price / Hr", "Availability"};
 		tableModel = new DefaultTableModel(columns, 0) {
 			@Override
 			public boolean isCellEditable(int row, int column) {
@@ -100,117 +101,104 @@ public class FacilitiesFrame extends JFrame {
 		facilityTable = new JTable(tableModel);
 		UITheme.styleTable(facilityTable);
 		facilityTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-		facilityTable.getColumnModel().getColumn(0).setPreferredWidth(40);
-		facilityTable.getColumnModel().getColumn(1).setPreferredWidth(170);
-		facilityTable.getColumnModel().getColumn(2).setPreferredWidth(95);
-		facilityTable.getColumnModel().getColumn(3).setPreferredWidth(145);
-		facilityTable.getColumnModel().getColumn(4).setPreferredWidth(95);
-		facilityTable.getColumnModel().getColumn(5).setPreferredWidth(95);
+		facilityTable.getColumnModel().getColumn(0).setPreferredWidth(38);
+		facilityTable.getColumnModel().getColumn(1).setPreferredWidth(195);
+		facilityTable.getColumnModel().getColumn(2).setPreferredWidth(92);
+		facilityTable.getColumnModel().getColumn(3).setPreferredWidth(165);
+		facilityTable.getColumnModel().getColumn(4).setPreferredWidth(92);
+		facilityTable.getColumnModel().getColumn(5).setPreferredWidth(100);
 
-		JScrollPane tableScrollPane = new JScrollPane(facilityTable);
-		tableScrollPane.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE));
+		JScrollPane tableScroll = new JScrollPane(facilityTable);
+		UITheme.styleScrollPane(tableScroll);
+		tableCard.add(tableScroll, BorderLayout.CENTER);
 
-		// Detail Preview Card Panel
-		JPanel detailPanel = UITheme.createCardPanel(new Insets(14, 14, 14, 14));
-		detailPanel.setLayout(new BoxLayout(detailPanel, BoxLayout.Y_AXIS));
-		detailPanel.setPreferredSize(new Dimension(320, 440));
+		// RIGHT: Detail Preview Card with rounded photo + contextual Edit/Delete actions
+		JPanel detailPanel = UITheme.createCard(new Insets(16, 16, 16, 16));
+		detailPanel.setLayout(new BorderLayout(0, 12));
+		detailPanel.setPreferredSize(new Dimension(324, 0));
 
-		JLabel detailsTitle = new JLabel("Facility Details");
-		detailsTitle.setFont(UITheme.font(Font.BOLD, 14));
-		detailsTitle.setForeground(UITheme.NAVY);
-		detailsTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JPanel detailBody = new JPanel();
+		detailBody.setLayout(new BoxLayout(detailBody, BoxLayout.Y_AXIS));
+		detailBody.setOpaque(false);
 
 		previewImageLabel = new JLabel();
 		previewImageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-		previewImageLabel.setPreferredSize(new Dimension(280, 175));
-		previewImageLabel.setMaximumSize(new Dimension(280, 175));
+		previewImageLabel.setPreferredSize(new Dimension(292, 178));
+		previewImageLabel.setMaximumSize(new Dimension(292, 178));
 		previewImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-		previewImageLabel.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE));
 
 		previewNameLabel = new JLabel("Select a facility");
 		previewNameLabel.setFont(UITheme.font(Font.BOLD, 17));
-		previewNameLabel.setForeground(UITheme.NAVY);
+		previewNameLabel.setForeground(UITheme.INK);
+		previewNameLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
 		previewNameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewMetaLabel = new JLabel(" ");
-		previewMetaLabel.setFont(UITheme.font(Font.PLAIN, 13));
-		previewMetaLabel.setForeground(UITheme.TEXT_MUTED);
+		previewMetaLabel.setFont(UITheme.font(Font.PLAIN, 12));
+		previewMetaLabel.setForeground(UITheme.INK_MUTED);
 		previewMetaLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+		JPanel priceRow = new JPanel(new BorderLayout(8, 0));
+		priceRow.setOpaque(false);
+		priceRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+		priceRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
 		previewPriceLabel = new JLabel(" ");
-		previewPriceLabel.setFont(UITheme.font(Font.BOLD, 14));
-		previewPriceLabel.setForeground(UITheme.PRIMARY);
-		previewPriceLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		previewPriceLabel.setFont(UITheme.font(Font.BOLD, 16));
+		previewPriceLabel.setForeground(UITheme.ACCENT);
+		previewStatusPill = UITheme.createPill("Available", UITheme.GOOD_SOFT, UITheme.GOOD_DARK);
+		priceRow.add(previewPriceLabel, BorderLayout.WEST);
+		priceRow.add(previewStatusPill, BorderLayout.EAST);
 
-		previewStatusLabel = new JLabel(" ");
-		previewStatusLabel.setFont(UITheme.font(Font.BOLD, 13));
-		previewStatusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-		JLabel descHeader = new JLabel("Description:");
-		descHeader.setFont(UITheme.font(Font.BOLD, 13));
-		descHeader.setForeground(UITheme.TEXT_PRIMARY);
+		JLabel descHeader = UITheme.createMetaLabel("DESCRIPTION");
 		descHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewDescriptionArea = new JTextArea(5, 22);
 		previewDescriptionArea.setLineWrap(true);
 		previewDescriptionArea.setWrapStyleWord(true);
 		previewDescriptionArea.setEditable(false);
-		previewDescriptionArea.setBackground(UITheme.CARD_BG);
-		previewDescriptionArea.setForeground(UITheme.TEXT_MUTED);
+		previewDescriptionArea.setOpaque(false);
+		previewDescriptionArea.setForeground(UITheme.INK_SECONDARY);
 		previewDescriptionArea.setFont(UITheme.font(Font.PLAIN, 13));
+		previewDescriptionArea.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
 		JScrollPane descScroll = new JScrollPane(previewDescriptionArea);
-		descScroll.setBorder(BorderFactory.createEmptyBorder());
+		UITheme.styleScrollPane(descScroll);
+		descScroll.getViewport().setBackground(UITheme.SURFACE);
 		descScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		detailPanel.add(detailsTitle);
-		detailPanel.add(Box.createVerticalStrut(8));
-		detailPanel.add(previewImageLabel);
-		detailPanel.add(Box.createVerticalStrut(12));
-		detailPanel.add(previewNameLabel);
-		detailPanel.add(Box.createVerticalStrut(6));
-		detailPanel.add(previewMetaLabel);
-		detailPanel.add(Box.createVerticalStrut(6));
-		detailPanel.add(previewPriceLabel);
-		detailPanel.add(Box.createVerticalStrut(4));
-		detailPanel.add(previewStatusLabel);
-		detailPanel.add(Box.createVerticalStrut(10));
-		detailPanel.add(descHeader);
-		detailPanel.add(Box.createVerticalStrut(4));
-		detailPanel.add(descScroll);
+		detailBody.add(previewImageLabel);
+		detailBody.add(Box.createVerticalStrut(14));
+		detailBody.add(previewNameLabel);
+		detailBody.add(Box.createVerticalStrut(3));
+		detailBody.add(previewMetaLabel);
+		detailBody.add(Box.createVerticalStrut(10));
+		detailBody.add(priceRow);
+		detailBody.add(Box.createVerticalStrut(14));
+		detailBody.add(descHeader);
+		detailBody.add(Box.createVerticalStrut(6));
+		detailBody.add(descScroll);
 
-		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tableScrollPane, detailPanel);
-		splitPane.setResizeWeight(0.68);
-		splitPane.setBorder(BorderFactory.createEmptyBorder());
-		mainPanel.add(splitPane, BorderLayout.CENTER);
+		// Contextual actions pinned neatly to bottom of detail panel
+		JPanel detailActions = new JPanel(new GridLayout(1, 2, 10, 0));
+		detailActions.setOpaque(false);
+		detailActions.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.HAIRLINE),
+				BorderFactory.createEmptyBorder(12, 0, 0, 0)
+		));
+		JButton editButton = UITheme.secondaryButton("Edit", VectorIcons.Type.EDIT);
+		JButton deleteButton = UITheme.dangerOutlineButton("Delete", VectorIcons.Type.TRASH);
+		detailActions.add(editButton);
+		detailActions.add(deleteButton);
 
-		// =====================================
-		// CRUD BUTTONS (BOTTOM)
-		// =====================================
-		JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
-		buttonPanel.setBackground(UITheme.BG_LIGHT);
+		detailPanel.add(detailBody, BorderLayout.CENTER);
+		detailPanel.add(detailActions, BorderLayout.SOUTH);
 
-		JButton addButton = new JButton("Add Facility");
-		UITheme.styleSuccessButton(addButton);
-		JButton editButton = new JButton("Edit Facility");
-		UITheme.stylePrimaryButton(editButton);
-		JButton deleteButton = new JButton("Delete Facility");
-		UITheme.styleDangerButton(deleteButton);
-		JButton refreshButton = new JButton("Refresh");
-		UITheme.styleSecondaryButton(refreshButton);
-		JButton backButton = new JButton("Back to Dashboard");
-		UITheme.styleSecondaryButton(backButton);
+		workspace.add(tableCard, BorderLayout.CENTER);
+		workspace.add(detailPanel, BorderLayout.EAST);
 
-		buttonPanel.add(addButton);
-		buttonPanel.add(editButton);
-		buttonPanel.add(deleteButton);
-		buttonPanel.add(refreshButton);
-		buttonPanel.add(backButton);
+		root.add(workspace, BorderLayout.CENTER);
+		add(root);
 
-		mainPanel.add(buttonPanel, BorderLayout.SOUTH);
-
-		// =====================================
-		// EVENT LISTENERS
-		// =====================================
+		// Listeners
 		searchButton.addActionListener(e -> performSearch());
 		searchField.addActionListener(e -> performSearch());
 		categoryFilterBox.addActionListener(e -> {
@@ -239,12 +227,8 @@ public class FacilitiesFrame extends JFrame {
 		});
 		backButton.addActionListener(e -> dispose());
 
-		// Load initial data
 		reloadCategories();
 		refreshTable(FacilityService.getAllFacilities());
-
-		root.add(mainPanel, BorderLayout.CENTER);
-		add(root);
 		setVisible(true);
 	}
 
@@ -270,17 +254,17 @@ public class FacilitiesFrame extends JFrame {
 		tableModel.setRowCount(0);
 
 		for (SportsFacility facility : list) {
-			Object[] row = {
+			tableModel.addRow(new Object[]{
 					facility.getFacilityId(),
 					facility.getFacilityName(),
 					facility.getSportType(),
 					facility.getLocation(),
 					String.format("RM %.2f", facility.getRentalPricePerHour()),
-					facility.isAvailable() ? "Available" : "Not Available"
-			};
-			tableModel.addRow(row);
+					facility.isAvailable() ? "Available" : "Unavailable"
+			});
 		}
 
+		countLabel.setText(list.size() + (list.size() == 1 ? " facility" : " facilities"));
 		if (tableModel.getRowCount() > 0) {
 			facilityTable.setRowSelectionInterval(0, 0);
 		}
@@ -299,23 +283,25 @@ public class FacilitiesFrame extends JFrame {
 	private void updateDetailPreview() {
 		SportsFacility facility = getSelectedFacility();
 		if (facility == null) {
-			previewImageLabel.setIcon(ImageLoaderUtil.loadScaledImage("", 280, 175, "No Selection"));
+			Icon raw = ImageLoaderUtil.loadScaledImage("", 292, 178, "No Selection");
+			previewImageLabel.setIcon(UITheme.roundImageIcon(raw, 292, 178, 10));
 			previewNameLabel.setText("Select a facility");
 			previewMetaLabel.setText(" ");
 			previewPriceLabel.setText(" ");
-			previewStatusLabel.setText(" ");
-			previewDescriptionArea.setText("Click any row in the table to view facility details and photo.");
+			previewStatusPill.setVisible(false);
+			previewDescriptionArea.setText("Click any row in the table to view details and photo.");
 			return;
 		}
 
-		previewImageLabel.setIcon(ImageLoaderUtil.loadScaledImage(
-				facility.getImagePath(), 280, 175, facility.getFacilityName()
-		));
+		Icon raw = ImageLoaderUtil.loadScaledImage(facility.getImagePath(), 292, 178, facility.getFacilityName());
+		previewImageLabel.setIcon(UITheme.roundImageIcon(raw, 292, 178, 10));
 		previewNameLabel.setText(facility.getFacilityName());
-		previewMetaLabel.setText(facility.getSportType() + "  |  " + facility.getLocation());
-		previewPriceLabel.setText(String.format("Rental Price: RM %.2f / hour", facility.getRentalPricePerHour()));
-		previewStatusLabel.setText(facility.isAvailable() ? "Status: Available" : "Status: Not Available");
-		previewStatusLabel.setForeground(facility.isAvailable() ? new Color(0, 140, 60) : new Color(190, 40, 40));
+		previewMetaLabel.setText(facility.getSportType() + "  \u00b7  " + facility.getLocation());
+		previewPriceLabel.setText(String.format("RM %.2f / hr", facility.getRentalPricePerHour()));
+		previewStatusPill.setVisible(true);
+		boolean avail = facility.isAvailable();
+		previewStatusPill.setText(avail ? "Available" : "Unavailable");
+		previewStatusPill.setForeground(avail ? UITheme.GOOD_DARK : UITheme.RISK_DARK);
 		previewDescriptionArea.setText(facility.getDescription());
 		previewDescriptionArea.setCaretPosition(0);
 	}
@@ -368,18 +354,23 @@ public class FacilitiesFrame extends JFrame {
 	private void showFacilityFormDialog(SportsFacility existing) {
 		boolean isEdit = (existing != null);
 
-		JTextField nameField = new JTextField(isEdit ? existing.getFacilityName() : "", 22);
-		JTextField typeField = new JTextField(isEdit ? existing.getSportType() : "", 22);
-		JTextField locationField = new JTextField(isEdit ? existing.getLocation() : "", 22);
-		JTextField priceField = new JTextField(
-				isEdit ? String.format("%.2f", existing.getRentalPricePerHour()) : "20.00", 22
-		);
+		JTextField nameField = UITheme.createTextField(22);
+		nameField.setText(isEdit ? existing.getFacilityName() : "");
+		JTextField typeField = UITheme.createTextField(22);
+		typeField.setText(isEdit ? existing.getSportType() : "");
+		JTextField locationField = UITheme.createTextField(22);
+		locationField.setText(isEdit ? existing.getLocation() : "");
+		JTextField priceField = UITheme.createTextField(22);
+		priceField.setText(isEdit ? String.format("%.2f", existing.getRentalPricePerHour()) : "20.00");
 		JCheckBox availableBox = new JCheckBox("Available for Booking", !isEdit || existing.isAvailable());
+		availableBox.setBackground(UITheme.SURFACE);
 		JTextArea descArea = new JTextArea(isEdit ? existing.getDescription() : "", 3, 22);
 		descArea.setLineWrap(true);
 		descArea.setWrapStyleWord(true);
-		JTextField imageField = new JTextField(isEdit ? existing.getImagePath() : "", 16);
-		JButton browseBtn = new JButton("Browse...");
+		descArea.setFont(UITheme.font(Font.PLAIN, 13));
+		JTextField imageField = UITheme.createTextField(16);
+		imageField.setText(isEdit ? existing.getImagePath() : "");
+		JButton browseBtn = UITheme.secondaryButton("Browse...", null);
 
 		browseBtn.addActionListener(e -> {
 			JFileChooser chooser = new JFileChooser();
@@ -390,13 +381,15 @@ public class FacilitiesFrame extends JFrame {
 			}
 		});
 
-		JPanel imageRow = new JPanel(new BorderLayout(5, 0));
+		JPanel imageRow = new JPanel(new BorderLayout(6, 0));
+		imageRow.setOpaque(false);
 		imageRow.add(imageField, BorderLayout.CENTER);
 		imageRow.add(browseBtn, BorderLayout.EAST);
 
 		JPanel form = new JPanel(new GridBagLayout());
+		form.setBackground(UITheme.SURFACE);
 		GridBagConstraints gbc = new GridBagConstraints();
-		gbc.insets = new Insets(5, 5, 5, 5);
+		gbc.insets = new Insets(6, 6, 6, 6);
 		gbc.anchor = GridBagConstraints.WEST;
 		gbc.fill = GridBagConstraints.HORIZONTAL;
 
@@ -456,25 +449,14 @@ public class FacilitiesFrame extends JFrame {
 
 		if (isEdit) {
 			FacilityService.updateFacility(
-					existing.getFacilityId(),
-					name,
-					type,
-					location,
-					price,
-					availableBox.isSelected(),
-					description,
-					imagePath
+					existing.getFacilityId(), name, type, location, price,
+					availableBox.isSelected(), description, imagePath
 			);
 			JOptionPane.showMessageDialog(this, "Facility updated successfully.");
 		} else {
 			FacilityService.addFacility(
-					name,
-					type,
-					location,
-					price,
-					availableBox.isSelected(),
-					description,
-					imagePath
+					name, type, location, price,
+					availableBox.isSelected(), description, imagePath
 			);
 			JOptionPane.showMessageDialog(this, "New facility added successfully.");
 		}
@@ -487,7 +469,9 @@ public class FacilitiesFrame extends JFrame {
 		gbc.gridx = 0;
 		gbc.gridy = row;
 		gbc.weightx = 0.0;
-		panel.add(new JLabel(label), gbc);
+		JLabel lbl = new JLabel(label);
+		lbl.setFont(UITheme.font(Font.BOLD, 12));
+		panel.add(lbl, gbc);
 
 		gbc.gridx = 1;
 		gbc.weightx = 1.0;

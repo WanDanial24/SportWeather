@@ -2,7 +2,9 @@ package sportweather.gui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.Path2D;
 import sportweather.util.UITheme;
+import sportweather.util.VectorIcons;
 
 public class LoginFrame extends JFrame {
 
@@ -10,101 +12,177 @@ public class LoginFrame extends JFrame {
 	private JPasswordField passwordField;
 
 	public LoginFrame() {
-		setTitle("SportWeather - Login");
-		setSize(480, 440);
+		setTitle("SportWeather - Sign In");
+		setSize(900, 540);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);
 		setResizable(false);
 
-		JPanel root = new JPanel(new BorderLayout());
-		root.setBackground(UITheme.BG_LIGHT);
+		JPanel root = new JPanel(new GridLayout(1, 2, 0, 0));
 
-		// Brand Header
-		JPanel header = UITheme.createHeaderPanel(
-				"SportWeather",
-				"Smart Weather, Sports Planning & Facility Management"
+		// LEFT: Minimalist atmospheric contour panel (dark contrast anchor)
+		JPanel leftPanel = new JPanel(new BorderLayout()) {
+			@Override
+			protected void paintComponent(Graphics g) {
+				super.paintComponent(g);
+				Graphics2D g2 = (Graphics2D) g.create();
+				g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+				int w = getWidth();
+				int h = getHeight();
+
+				// Subtle radial atmospheric glow (cobalt tint in top-right)
+				GradientPaint gp = new GradientPaint(0, 0, UITheme.SIDEBAR_BG, w, h, new Color(16, 28, 50));
+				g2.setPaint(gp);
+				g2.fillRect(0, 0, w, h);
+
+				// Crisp weather isobar contour lines (quiet geometric craft)
+				g2.setStroke(new BasicStroke(1.1f));
+				for (int i = 0; i < 6; i++) {
+					int alpha = 18 + i * 5;
+					g2.setColor(new Color(96, 165, 250, alpha));
+					Path2D wave = new Path2D.Double();
+					double baseY = h * 0.56 + i * 26;
+					wave.moveTo(-20, baseY);
+					wave.curveTo(w * 0.25, baseY - 38 + i * 4, w * 0.65, baseY + 34 - i * 3, w + 20, baseY - 18);
+					g2.draw(wave);
+				}
+
+				// Soft spotlight arc near top-left
+				g2.setColor(new Color(15, 98, 254, 24));
+				g2.fillOval(w - 190, -110, 320, 320);
+
+				g2.dispose();
+			}
+		};
+		leftPanel.setBorder(BorderFactory.createEmptyBorder(36, 36, 32, 36));
+
+		// Brand mark top-left
+		JPanel brandRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+		brandRow.setOpaque(false);
+		JPanel logoBox = UITheme.createSurface(10, UITheme.ACCENT, null, new Insets(7, 7, 7, 7));
+		logoBox.setLayout(new GridBagLayout());
+		logoBox.add(new JLabel(VectorIcons.of(VectorIcons.Type.BRAND_MARK, 18, Color.WHITE, 1.9f)));
+		JLabel brandName = new JLabel("SportWeather");
+		brandName.setFont(UITheme.font(Font.BOLD, 16));
+		brandName.setForeground(Color.WHITE);
+		brandRow.add(logoBox);
+		brandRow.add(brandName);
+		leftPanel.add(brandRow, BorderLayout.NORTH);
+
+		// Concise headline + three crisp facts (no marketing fluff wall)
+		JPanel heroCopy = new JPanel();
+		heroCopy.setLayout(new BoxLayout(heroCopy, BoxLayout.Y_AXIS));
+		heroCopy.setOpaque(false);
+
+		JLabel headline = new JLabel("<html><div style='line-height:1.18;'>Play smarter<br/>around the weather.</div></html>");
+		headline.setFont(UITheme.font(Font.BOLD, 30));
+		headline.setForeground(Color.WHITE);
+		headline.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JTextArea sub = UITheme.createWrappingLabel(
+				"Live forecasts, play-time scores, safety alerts,\nand court & gear catalogs in one workspace.",
+				UITheme.font(Font.PLAIN, 13),
+				UITheme.INK_ON_DARK_MUTED
 		);
-		root.add(header, BorderLayout.NORTH);
+		sub.setRows(2);
+		sub.setMaximumSize(new Dimension(360, 56));
+		sub.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		// Center Card Wrapper
-		JPanel centerWrap = new JPanel(new GridBagLayout());
-		centerWrap.setBackground(UITheme.BG_LIGHT);
-		centerWrap.setBorder(BorderFactory.createEmptyBorder(20, 28, 20, 28));
+		heroCopy.add(Box.createVerticalGlue());
+		heroCopy.add(headline);
+		heroCopy.add(Box.createVerticalStrut(14));
+		heroCopy.add(sub);
+		heroCopy.add(Box.createVerticalStrut(24));
 
-		JPanel card = UITheme.createCardPanel(new Insets(22, 24, 22, 24));
-		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-		card.setPreferredSize(new Dimension(380, 270));
+		// Subtle single-row capability chips
+		JPanel chipRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+		chipRow.setOpaque(false);
+		chipRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+		chipRow.add(UITheme.createPill("6-hr Forecast", new Color(255, 255, 255, 22), UITheme.INK_ON_DARK));
+		chipRow.add(UITheme.createPill("Safety Alerts", new Color(255, 255, 255, 22), UITheme.INK_ON_DARK));
+		chipRow.add(UITheme.createPill("Facilities", new Color(255, 255, 255, 22), UITheme.INK_ON_DARK));
+		heroCopy.add(chipRow);
+		heroCopy.add(Box.createVerticalStrut(32));
 
-		JLabel cardTitle = new JLabel("Sign In");
-		cardTitle.setFont(UITheme.font(Font.BOLD, 18));
-		cardTitle.setForeground(UITheme.NAVY);
-		cardTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+		leftPanel.add(heroCopy, BorderLayout.CENTER);
 
-		JLabel cardHint = new JLabel("Enter your username and password to open the dashboard.");
-		cardHint.setFont(UITheme.font(Font.PLAIN, 12));
-		cardHint.setForeground(UITheme.TEXT_MUTED);
-		cardHint.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JLabel courseTag = new JLabel("TTTK1233  \u00b7  FTSM UKM");
+		courseTag.setFont(UITheme.font(Font.PLAIN, 11));
+		courseTag.setForeground(new Color(148, 163, 184));
+		leftPanel.add(courseTag, BorderLayout.SOUTH);
 
-		JLabel usernameLabel = new JLabel("Username");
-		usernameLabel.setFont(UITheme.font(Font.BOLD, 12));
-		usernameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		// RIGHT: Pure white clean sign-in form
+		JPanel rightPanel = new JPanel(new GridBagLayout());
+		rightPanel.setBackground(UITheme.SURFACE);
 
-		usernameField = new JTextField();
-		UITheme.styleField(usernameField);
-		usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+		JPanel form = new JPanel();
+		form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+		form.setOpaque(false);
+		form.setPreferredSize(new Dimension(336, 326));
+
+		JLabel signInTitle = new JLabel("Sign in");
+		signInTitle.setFont(UITheme.font(Font.BOLD, 24));
+		signInTitle.setForeground(UITheme.INK);
+		signInTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
+		signInTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JLabel signInHint = new JLabel("Enter any username and password to continue.");
+		signInHint.setFont(UITheme.font(Font.PLAIN, 13));
+		signInHint.setForeground(UITheme.INK_MUTED);
+		signInHint.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 16));
+		signInHint.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JLabel userLbl = new JLabel("Username");
+		userLbl.setFont(UITheme.font(Font.BOLD, 12));
+		userLbl.setForeground(UITheme.INK);
+		userLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		usernameField = UITheme.createTextField(20);
+		usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 		usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		JLabel passwordLabel = new JLabel("Password");
-		passwordLabel.setFont(UITheme.font(Font.BOLD, 12));
-		passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JLabel passLbl = new JLabel("Password");
+		passLbl.setFont(UITheme.font(Font.BOLD, 12));
+		passLbl.setForeground(UITheme.INK);
+		passLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		passwordField = new JPasswordField();
-		passwordField.setFont(UITheme.font(Font.PLAIN, 13));
-		passwordField.setForeground(UITheme.TEXT_PRIMARY);
-		passwordField.setBackground(Color.WHITE);
-		passwordField.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE, 1),
-				BorderFactory.createEmptyBorder(5, 8, 5, 8)
-		));
-		passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+		passwordField = UITheme.createPasswordField(20);
+		passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 		passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		JCheckBox showPasswordBox = new JCheckBox("Show password");
-		showPasswordBox.setFont(UITheme.font(Font.PLAIN, 12));
-		showPasswordBox.setBackground(UITheme.CARD_BG);
-		showPasswordBox.setForeground(UITheme.TEXT_MUTED);
-		showPasswordBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JCheckBox showPass = UITheme.createCheckBox("Show password");
+		showPass.setAlignmentX(Component.LEFT_ALIGNMENT);
 		char defaultEcho = passwordField.getEchoChar();
-		showPasswordBox.addActionListener(e ->
-				passwordField.setEchoChar(showPasswordBox.isSelected() ? (char) 0 : defaultEcho)
-		);
+		showPass.addActionListener(e -> passwordField.setEchoChar(showPass.isSelected() ? (char) 0 : defaultEcho));
 
-		JButton loginButton = new JButton("Login");
-		UITheme.stylePrimaryButton(loginButton);
-		loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-		loginButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+		JButton loginBtn = UITheme.primaryButton("Continue to Dashboard", null);
+		loginBtn.setFont(UITheme.font(Font.BOLD, 13));
+		loginBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+		loginBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		card.add(cardTitle);
-		card.add(Box.createVerticalStrut(3));
-		card.add(cardHint);
-		card.add(Box.createVerticalStrut(16));
-		card.add(usernameLabel);
-		card.add(Box.createVerticalStrut(5));
-		card.add(usernameField);
-		card.add(Box.createVerticalStrut(12));
-		card.add(passwordLabel);
-		card.add(Box.createVerticalStrut(5));
-		card.add(passwordField);
-		card.add(Box.createVerticalStrut(8));
-		card.add(showPasswordBox);
-		card.add(Box.createVerticalStrut(16));
-		card.add(loginButton);
+		form.add(signInTitle);
+		form.add(Box.createVerticalStrut(4));
+		form.add(signInHint);
+		form.add(Box.createVerticalStrut(26));
+		form.add(userLbl);
+		form.add(Box.createVerticalStrut(6));
+		form.add(usernameField);
+		form.add(Box.createVerticalStrut(14));
+		form.add(passLbl);
+		form.add(Box.createVerticalStrut(6));
+		form.add(passwordField);
+		form.add(Box.createVerticalStrut(10));
+		form.add(showPass);
+		form.add(Box.createVerticalStrut(20));
+		form.add(loginBtn);
 
-		centerWrap.add(card);
-		root.add(centerWrap, BorderLayout.CENTER);
+		rightPanel.add(form);
+
+		root.add(leftPanel);
+		root.add(rightPanel);
 		add(root);
 
-		loginButton.addActionListener(e -> login());
+		loginBtn.addActionListener(e -> login());
 		usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
 		passwordField.addActionListener(e -> login());
 	}
