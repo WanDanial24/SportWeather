@@ -1,93 +1,121 @@
-
 package sportweather.gui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import sportweather.util.UITheme;
 
 public class DashboardFrame extends JFrame {
 
 	public DashboardFrame(String username) {
-
 		setTitle("SportWeather - Dashboard");
-		setSize(800, 550);
+		setSize(960, 620);
+		setMinimumSize(new Dimension(820, 540));
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);
 
-		// Panel utama
-		JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+		JPanel root = new JPanel(new BorderLayout());
+		root.setBackground(UITheme.BG_LIGHT);
 
-		// Header
-		JLabel welcomeLabel = new JLabel(
-				"Welcome to SportWeather, " + username + "!",
-				SwingConstants.CENTER
-				);
+		// Header Banner with user greeting and date
+		JPanel header = UITheme.createHeaderPanel(
+				"Welcome back, " + username,
+				"Choose a module below to check weather, plan safe workouts, or manage sports resources."
+		);
 
-		welcomeLabel.setFont(
-				new Font("Arial", Font.BOLD, 22)
-				);
+		String today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd MMM yyyy"));
+		JLabel dateBadge = UITheme.createBadge(today, UITheme.NAVY_LIGHT, Color.WHITE);
+		JPanel rightHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 12));
+		rightHeader.setOpaque(false);
+		rightHeader.add(dateBadge);
+		header.add(rightHeader, BorderLayout.EAST);
 
-		mainPanel.add(welcomeLabel, BorderLayout.NORTH);
+		root.add(header, BorderLayout.NORTH);
 
-		// Kandungan dashboard
-		JPanel contentPanel = new JPanel(
-				new GridLayout(3, 2, 15, 15)
-				);
+		// Module Cards Grid (3 columns x 2 rows)
+		JPanel grid = new JPanel(new GridLayout(2, 3, 16, 16));
+		grid.setBackground(UITheme.BG_LIGHT);
+		grid.setBorder(BorderFactory.createEmptyBorder(22, 22, 16, 22));
 
-		contentPanel.setBorder(
-				BorderFactory.createEmptyBorder(30, 30, 30, 30)
-				);
+		grid.add(UITheme.createDashboardCard(
+				"Weather & Forecast",
+				"View live weather conditions, UV index, wind speed, and the next 6-hour forecast.",
+				"LIVE API",
+				UITheme.PRIMARY,
+				() -> new WeatherFrame().setVisible(true)
+		));
 
-		JButton weatherButton = new JButton("Weather & Forecast");
-		JButton recommendationButton =
-				new JButton("Sports Recommendation");
+		grid.add(UITheme.createDashboardCard(
+				"Recommendations",
+				"Get indoor or outdoor sport suggestions matched to current weather conditions.",
+				"SMART",
+				UITheme.TEAL,
+				() -> new RecommendationFrame().setVisible(true)
+		));
 
-		JButton facilityButton =
-				new JButton("Sports Facilities");
+		grid.add(UITheme.createDashboardCard(
+				"Sports Facilities",
+				"Browse courts and tracks with photos, rental rates, search, and CRUD management.",
+				"CATALOG",
+				UITheme.SUCCESS,
+				() -> new FacilitiesFrame()
+		));
 
-		JButton equipmentButton =
-				new JButton("Sports Equipment");
+		grid.add(UITheme.createDashboardCard(
+				"Sports Equipment",
+				"Explore required gear by sport category with photos and full item management.",
+				"GEAR",
+				UITheme.PURPLE,
+				() -> new EquipmentFrame()
+		));
 
-		JButton bookingButton =
-				new JButton("My Bookings");
+		grid.add(UITheme.createDashboardCard(
+				"Play Time & Alerts",
+				"Score upcoming hours (0-100), find the best play window, and view safety warnings.",
+				"PLANNER",
+				UITheme.WARNING,
+				() -> new BestTimeFrame().setVisible(true)
+		));
+
+		grid.add(UITheme.createDashboardCard(
+				"My Bookings",
+				"Reserve available courts, check slot conflicts, and manage booking history.",
+				"IN PROGRESS",
+				new Color(100, 116, 139),
+				() -> JOptionPane.showMessageDialog(
+						this,
+						"The My Bookings module is currently being developed by the team.\nPlease check back after integration.",
+						"My Bookings",
+						JOptionPane.INFORMATION_MESSAGE
+				)
+		));
+
+		root.add(grid, BorderLayout.CENTER);
+
+		// Footer Bar
+		JPanel footer = new JPanel(new BorderLayout());
+		footer.setBackground(UITheme.CARD_BG);
+		footer.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createMatteBorder(1, 0, 0, 0, UITheme.BORDER_SUBTLE),
+				BorderFactory.createEmptyBorder(10, 22, 10, 22)
+		));
+
+		JLabel statusNote = new JLabel("SportWeather  |  TTTK1233 Object-Oriented Programming  |  Signed in as " + username);
+		statusNote.setFont(UITheme.font(Font.PLAIN, 12));
+		statusNote.setForeground(UITheme.TEXT_MUTED);
 
 		JButton logoutButton = new JButton("Logout");
-
-		contentPanel.add(weatherButton);
-		contentPanel.add(recommendationButton);
-		contentPanel.add(facilityButton);
-		contentPanel.add(equipmentButton);
-		contentPanel.add(bookingButton);
-		contentPanel.add(logoutButton);
-
-		mainPanel.add(contentPanel, BorderLayout.CENTER);
-
-		// Weather Button
-		weatherButton.addActionListener(e -> {
-			new WeatherFrame().setVisible(true);
-		});
-		
-		// Sports Recommendation Button
-		recommendationButton.addActionListener(e -> {
-		    new RecommendationFrame().setVisible(true);
-		});
-		
-		// Sports Facilities Button
-        facilityButton.addActionListener(e -> {
-            new FacilitiesFrame();
-        });
-
-		// Sports Equipment Button
-        equipmentButton.addActionListener(e -> {
-            new EquipmentFrame();
-        });
-
-		// Logout
+		UITheme.styleDangerButton(logoutButton);
 		logoutButton.addActionListener(e -> {
 			dispose();
 			new LoginFrame().setVisible(true);
 		});
 
-		add(mainPanel);
+		footer.add(statusNote, BorderLayout.WEST);
+		footer.add(logoutButton, BorderLayout.EAST);
 
+		root.add(footer, BorderLayout.SOUTH);
+		add(root);
 	}
 }

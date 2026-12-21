@@ -10,6 +10,7 @@ import java.util.List;
 import sportweather.model.SportsEquipment;
 import sportweather.service.EquipmentService;
 import sportweather.util.ImageLoaderUtil;
+import sportweather.util.UITheme;
 
 public class EquipmentFrame extends JFrame {
 
@@ -30,43 +31,59 @@ public class EquipmentFrame extends JFrame {
 	public EquipmentFrame() {
 
 		setTitle("SportWeather - Sports Equipment");
-		setSize(1050, 620);
+		setSize(1080, 660);
+		setMinimumSize(new Dimension(920, 560));
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
+		// Root Container with Header Banner
+		JPanel root = new JPanel(new BorderLayout());
+		root.setBackground(UITheme.BG_LIGHT);
+		root.add(UITheme.createHeaderPanel(
+				"Sports Equipment Guide & Management",
+				"Browse recommended gear by sport category, view details, and manage equipment items"
+		), BorderLayout.NORTH);
+
 		// Main Panel
 		JPanel mainPanel = new JPanel(new BorderLayout(12, 12));
-		mainPanel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+		mainPanel.setBackground(UITheme.BG_LIGHT);
+		mainPanel.setBorder(BorderFactory.createEmptyBorder(14, 18, 12, 18));
 
 		// =====================================
-		// HEADER & SEARCH / FILTER BAR
+		// SEARCH / FILTER TOOLBAR CARD
 		// =====================================
-		JPanel topPanel = new JPanel(new BorderLayout(10, 10));
+		JPanel searchPanel = UITheme.createCardPanel(new Insets(10, 14, 10, 14));
+		searchPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 10, 0));
 
-		JLabel heading = new JLabel("Sports Equipment Guide & Management");
-		heading.setFont(new Font("Arial", Font.BOLD, 24));
-		topPanel.add(heading, BorderLayout.NORTH);
-
-		JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-		searchPanel.add(new JLabel("Search:"));
-		searchField = new JTextField(18);
+		JLabel searchLbl = new JLabel("Search:");
+		searchLbl.setFont(UITheme.font(Font.BOLD, 13));
+		searchPanel.add(searchLbl);
+		searchField = new JTextField(16);
+		UITheme.styleField(searchField);
 		searchPanel.add(searchField);
 
-		searchPanel.add(new JLabel("Sport Category:"));
+		JLabel catLbl = new JLabel("Sport Category:");
+		catLbl.setFont(UITheme.font(Font.BOLD, 13));
+		searchPanel.add(catLbl);
 		categoryFilterBox = new JComboBox<>();
+		UITheme.styleComboBox(categoryFilterBox);
 		searchPanel.add(categoryFilterBox);
 
-		searchPanel.add(new JLabel("Equipment Type:"));
+		JLabel typeLbl = new JLabel("Equipment Type:");
+		typeLbl.setFont(UITheme.font(Font.BOLD, 13));
+		searchPanel.add(typeLbl);
 		typeFilterBox = new JComboBox<>();
+		UITheme.styleComboBox(typeFilterBox);
 		searchPanel.add(typeFilterBox);
 
 		JButton searchButton = new JButton("Search");
+		UITheme.stylePrimaryButton(searchButton);
 		JButton clearButton = new JButton("Show All");
+		UITheme.styleSecondaryButton(clearButton);
 		searchPanel.add(searchButton);
 		searchPanel.add(clearButton);
 
-		topPanel.add(searchPanel, BorderLayout.SOUTH);
-		mainPanel.add(topPanel, BorderLayout.NORTH);
+		mainPanel.add(searchPanel, BorderLayout.NORTH);
 
 		// =====================================
 		// TABLE (LEFT) + DETAIL PREVIEW (RIGHT)
@@ -87,7 +104,7 @@ public class EquipmentFrame extends JFrame {
 		};
 
 		equipmentTable = new JTable(tableModel);
-		equipmentTable.setRowHeight(28);
+		UITheme.styleTable(equipmentTable);
 		equipmentTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		equipmentTable.getColumnModel().getColumn(0).setPreferredWidth(40);
 		equipmentTable.getColumnModel().getColumn(1).setPreferredWidth(150);
@@ -96,51 +113,58 @@ public class EquipmentFrame extends JFrame {
 		equipmentTable.getColumnModel().getColumn(4).setPreferredWidth(250);
 
 		JScrollPane tableScrollPane = new JScrollPane(equipmentTable);
+		tableScrollPane.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE));
 
 		// Detail Preview Card Panel
-		JPanel detailPanel = new JPanel();
+		JPanel detailPanel = UITheme.createCardPanel(new Insets(14, 14, 14, 14));
 		detailPanel.setLayout(new BoxLayout(detailPanel, BoxLayout.Y_AXIS));
 		detailPanel.setPreferredSize(new Dimension(320, 440));
-		detailPanel.setBorder(BorderFactory.createCompoundBorder(
-				BorderFactory.createTitledBorder("Equipment Details"),
-				BorderFactory.createEmptyBorder(10, 12, 10, 12)
-		));
+
+		JLabel detailsTitle = new JLabel("Equipment Details");
+		detailsTitle.setFont(UITheme.font(Font.BOLD, 14));
+		detailsTitle.setForeground(UITheme.NAVY);
+		detailsTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewImageLabel = new JLabel();
 		previewImageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 		previewImageLabel.setPreferredSize(new Dimension(280, 175));
 		previewImageLabel.setMaximumSize(new Dimension(280, 175));
 		previewImageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-		previewImageLabel.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+		previewImageLabel.setBorder(BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE));
 
 		previewNameLabel = new JLabel("Select an equipment");
-		previewNameLabel.setFont(new Font("Arial", Font.BOLD, 18));
+		previewNameLabel.setFont(UITheme.font(Font.BOLD, 17));
+		previewNameLabel.setForeground(UITheme.NAVY);
 		previewNameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewCategoryLabel = new JLabel(" ");
-		previewCategoryLabel.setFont(new Font("Arial", Font.BOLD, 13));
-		previewCategoryLabel.setForeground(new Color(0, 102, 180));
+		previewCategoryLabel.setFont(UITheme.font(Font.BOLD, 13));
+		previewCategoryLabel.setForeground(UITheme.PRIMARY);
 		previewCategoryLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewTypeLabel = new JLabel(" ");
-		previewTypeLabel.setFont(new Font("Arial", Font.PLAIN, 13));
-		previewTypeLabel.setForeground(new Color(70, 70, 70));
+		previewTypeLabel.setFont(UITheme.font(Font.PLAIN, 13));
+		previewTypeLabel.setForeground(UITheme.TEXT_MUTED);
 		previewTypeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		JLabel descHeader = new JLabel("Description:");
-		descHeader.setFont(new Font("Arial", Font.BOLD, 13));
+		descHeader.setFont(UITheme.font(Font.BOLD, 13));
+		descHeader.setForeground(UITheme.TEXT_PRIMARY);
 		descHeader.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		previewDescriptionArea = new JTextArea(6, 22);
 		previewDescriptionArea.setLineWrap(true);
 		previewDescriptionArea.setWrapStyleWord(true);
 		previewDescriptionArea.setEditable(false);
-		previewDescriptionArea.setBackground(detailPanel.getBackground());
-		previewDescriptionArea.setFont(new Font("Arial", Font.PLAIN, 13));
+		previewDescriptionArea.setBackground(UITheme.CARD_BG);
+		previewDescriptionArea.setForeground(UITheme.TEXT_MUTED);
+		previewDescriptionArea.setFont(UITheme.font(Font.PLAIN, 13));
 		JScrollPane descScroll = new JScrollPane(previewDescriptionArea);
 		descScroll.setBorder(BorderFactory.createEmptyBorder());
 		descScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+		detailPanel.add(detailsTitle);
+		detailPanel.add(Box.createVerticalStrut(8));
 		detailPanel.add(previewImageLabel);
 		detailPanel.add(Box.createVerticalStrut(12));
 		detailPanel.add(previewNameLabel);
@@ -155,18 +179,25 @@ public class EquipmentFrame extends JFrame {
 
 		JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tableScrollPane, detailPanel);
 		splitPane.setResizeWeight(0.68);
+		splitPane.setBorder(BorderFactory.createEmptyBorder());
 		mainPanel.add(splitPane, BorderLayout.CENTER);
 
 		// =====================================
 		// CRUD BUTTONS (BOTTOM)
 		// =====================================
-		JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+		JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
+		buttonPanel.setBackground(UITheme.BG_LIGHT);
 
 		JButton addButton = new JButton("Add Equipment");
+		UITheme.styleSuccessButton(addButton);
 		JButton editButton = new JButton("Edit Equipment");
+		UITheme.stylePrimaryButton(editButton);
 		JButton deleteButton = new JButton("Delete Equipment");
+		UITheme.styleDangerButton(deleteButton);
 		JButton refreshButton = new JButton("Refresh");
-		JButton backButton = new JButton("Back");
+		UITheme.styleSecondaryButton(refreshButton);
+		JButton backButton = new JButton("Back to Dashboard");
+		UITheme.styleSecondaryButton(backButton);
 
 		buttonPanel.add(addButton);
 		buttonPanel.add(editButton);
@@ -217,7 +248,8 @@ public class EquipmentFrame extends JFrame {
 		reloadFilters();
 		refreshTable(EquipmentService.getAllEquipment());
 
-		add(mainPanel);
+		root.add(mainPanel, BorderLayout.CENTER);
+		add(root);
 		setVisible(true);
 	}
 

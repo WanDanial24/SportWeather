@@ -1,8 +1,8 @@
-
 package sportweather.gui;
 
 import javax.swing.*;
 import java.awt.*;
+import sportweather.util.UITheme;
 
 public class LoginFrame extends JFrame {
 
@@ -10,91 +10,120 @@ public class LoginFrame extends JFrame {
 	private JPasswordField passwordField;
 
 	public LoginFrame() {
-
-		// Tetapan asas window
 		setTitle("SportWeather - Login");
-		setSize(450, 350);
+		setSize(480, 440);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);
 		setResizable(false);
 
-		// Panel utama
-		JPanel mainPanel = new JPanel();
-		mainPanel.setLayout(new BorderLayout(10, 10));
-		mainPanel.setBorder(
-				BorderFactory.createEmptyBorder(25, 30, 25, 30)
-				);
+		JPanel root = new JPanel(new BorderLayout());
+		root.setBackground(UITheme.BG_LIGHT);
 
-		// Tajuk
-		JLabel titleLabel = new JLabel(
-				"SPORTWEATHER",
-				SwingConstants.CENTER
-				);
+		// Brand Header
+		JPanel header = UITheme.createHeaderPanel(
+				"SportWeather",
+				"Smart Weather, Sports Planning & Facility Management"
+		);
+		root.add(header, BorderLayout.NORTH);
 
-		titleLabel.setFont(new Font("Arial", Font.BOLD, 26));
+		// Center Card Wrapper
+		JPanel centerWrap = new JPanel(new GridBagLayout());
+		centerWrap.setBackground(UITheme.BG_LIGHT);
+		centerWrap.setBorder(BorderFactory.createEmptyBorder(20, 28, 20, 28));
 
-		JLabel subtitleLabel = new JLabel(
-				"Your Smart Sports & Weather System",
-				SwingConstants.CENTER
-				);
+		JPanel card = UITheme.createCardPanel(new Insets(22, 24, 22, 24));
+		card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+		card.setPreferredSize(new Dimension(380, 270));
 
-		// Panel input
-		JPanel inputPanel = new JPanel(new GridLayout(4, 1, 5, 5));
+		JLabel cardTitle = new JLabel("Sign In");
+		cardTitle.setFont(UITheme.font(Font.BOLD, 18));
+		cardTitle.setForeground(UITheme.NAVY);
+		cardTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		JLabel usernameLabel = new JLabel("Username:");
+		JLabel cardHint = new JLabel("Enter your username and password to open the dashboard.");
+		cardHint.setFont(UITheme.font(Font.PLAIN, 12));
+		cardHint.setForeground(UITheme.TEXT_MUTED);
+		cardHint.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JLabel usernameLabel = new JLabel("Username");
+		usernameLabel.setFont(UITheme.font(Font.BOLD, 12));
+		usernameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
 		usernameField = new JTextField();
+		UITheme.styleField(usernameField);
+		usernameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+		usernameField.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		JLabel passwordLabel = new JLabel("Password:");
+		JLabel passwordLabel = new JLabel("Password");
+		passwordLabel.setFont(UITheme.font(Font.BOLD, 12));
+		passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
 		passwordField = new JPasswordField();
+		passwordField.setFont(UITheme.font(Font.PLAIN, 13));
+		passwordField.setForeground(UITheme.TEXT_PRIMARY);
+		passwordField.setBackground(Color.WHITE);
+		passwordField.setBorder(BorderFactory.createCompoundBorder(
+				BorderFactory.createLineBorder(UITheme.BORDER_SUBTLE, 1),
+				BorderFactory.createEmptyBorder(5, 8, 5, 8)
+		));
+		passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+		passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		inputPanel.add(usernameLabel);
-		inputPanel.add(usernameField);
-		inputPanel.add(passwordLabel);
-		inputPanel.add(passwordField);
+		JCheckBox showPasswordBox = new JCheckBox("Show password");
+		showPasswordBox.setFont(UITheme.font(Font.PLAIN, 12));
+		showPasswordBox.setBackground(UITheme.CARD_BG);
+		showPasswordBox.setForeground(UITheme.TEXT_MUTED);
+		showPasswordBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+		char defaultEcho = passwordField.getEchoChar();
+		showPasswordBox.addActionListener(e ->
+				passwordField.setEchoChar(showPasswordBox.isSelected() ? (char) 0 : defaultEcho)
+		);
 
-		// Button login
 		JButton loginButton = new JButton("Login");
+		UITheme.stylePrimaryButton(loginButton);
+		loginButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+		loginButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		card.add(cardTitle);
+		card.add(Box.createVerticalStrut(3));
+		card.add(cardHint);
+		card.add(Box.createVerticalStrut(16));
+		card.add(usernameLabel);
+		card.add(Box.createVerticalStrut(5));
+		card.add(usernameField);
+		card.add(Box.createVerticalStrut(12));
+		card.add(passwordLabel);
+		card.add(Box.createVerticalStrut(5));
+		card.add(passwordField);
+		card.add(Box.createVerticalStrut(8));
+		card.add(showPasswordBox);
+		card.add(Box.createVerticalStrut(16));
+		card.add(loginButton);
+
+		centerWrap.add(card);
+		root.add(centerWrap, BorderLayout.CENTER);
+		add(root);
 
 		loginButton.addActionListener(e -> login());
-
-		// Susun semua komponen
-		JPanel topPanel = new JPanel(new GridLayout(2, 1, 5, 5));
-		topPanel.add(titleLabel);
-		topPanel.add(subtitleLabel);
-
-		mainPanel.add(topPanel, BorderLayout.NORTH);
-		mainPanel.add(inputPanel, BorderLayout.CENTER);
-		mainPanel.add(loginButton, BorderLayout.SOUTH);
-
-		add(mainPanel);
-
+		usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
+		passwordField.addActionListener(e -> login());
 	}
 
 	private void login() {
-
 		String username = usernameField.getText().trim();
-
-		String password = new String(
-				passwordField.getPassword()
-				);
+		String password = new String(passwordField.getPassword());
 
 		if (username.isEmpty() || password.isEmpty()) {
-
 			JOptionPane.showMessageDialog(
 					this,
-					"Please enter both username and password."
-					);
-
+					"Please enter both username and password.",
+					"Missing Credentials",
+					JOptionPane.WARNING_MESSAGE
+			);
 			return;
 		}
 
-		JOptionPane.showMessageDialog(
-				this,
-				"Login successful!"
-				);
-
 		dispose();
-
 		new DashboardFrame(username).setVisible(true);
 	}
 }
