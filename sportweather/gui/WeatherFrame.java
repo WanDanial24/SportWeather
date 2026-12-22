@@ -1,4 +1,3 @@
-
 package sportweather.gui;
 
 import javax.swing.*;
@@ -7,27 +6,26 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 
-import sportweather.model.WeatherData;
 import sportweather.model.HourlyForecast;
 import sportweather.model.SportsActivity;
-
-import sportweather.service.WeatherService;
+import sportweather.model.WeatherData;
 import sportweather.service.SportsRecommendationService;
+import sportweather.service.WeatherService;
+import sportweather.util.UITheme;
+import sportweather.util.VectorIcons;
 
 public class WeatherFrame extends JFrame {
-
-	// =========================================
-	// COMPONENTS
-	// =========================================
 
 	private JTextField cityField;
 	private JButton searchButton;
 
-	// Current Weather
+	// Hero weather labels
+	private JLabel temperatureLabel;
+	private JLabel conditionLabel;
 	private JLabel locationLabel;
 	private JLabel timeLabel;
-	private JLabel conditionLabel;
-	private JLabel temperatureLabel;
+
+	// Secondary metric labels
 	private JLabel feelsLikeLabel;
 	private JLabel humidityLabel;
 	private JLabel windLabel;
@@ -35,759 +33,367 @@ public class WeatherFrame extends JFrame {
 	private JLabel visibilityLabel;
 	private JLabel uvLabel;
 
-	// Hourly Forecast
+	// Forecast & Recommendations
 	private JLabel hourlyStatusLabel;
 	private JPanel hourlyCardsPanel;
-
-	// Sports Recommendations
 	private JLabel recommendationStatusLabel;
 	private JPanel recommendationCardsPanel;
 
-	// Services
-	private WeatherService weatherService;
-	private SportsRecommendationService recommendationService;
-
-
-	// =========================================
-	// CONSTRUCTOR
-	// =========================================
+	private final WeatherService weatherService;
+	private final SportsRecommendationService recommendationService;
 
 	public WeatherFrame() {
-
 		weatherService = new WeatherService();
 		recommendationService = new SportsRecommendationService();
 
-		setTitle("SportWeather - Weather");
-		setSize(1050, 850);
+		setTitle("SportWeather - Weather & Forecast");
+		setSize(1120, 750);
+		setMinimumSize(new Dimension(940, 620));
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLocationRelativeTo(null);
 
-		// Main Panel
-		JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
-
-		mainPanel.setBorder(
-				BorderFactory.createEmptyBorder(15, 15, 15, 15)
-				);
-
-
-		// =====================================
-		// HEADER
-		// =====================================
-
-		JLabel titleLabel = new JLabel(
-				"SPORTWEATHER - WEATHER FORECAST",
-				SwingConstants.CENTER
-				);
-
-		titleLabel.setFont(
-				new Font("Arial", Font.BOLD, 24)
-				);
-
-		JPanel headerPanel = new JPanel(new BorderLayout());
-
-		headerPanel.add(titleLabel, BorderLayout.CENTER);
-
-
-		// =====================================
-		// SEARCH PANEL
-		// =====================================
-
-		JPanel searchPanel = new JPanel(new FlowLayout());
-
-		cityField = new JTextField("Bangi, Selangor", 25);
-
-		searchButton = new JButton("Get Weather");
-
-		searchPanel.add(new JLabel("Enter City:"));
-		searchPanel.add(cityField);
-		searchPanel.add(searchButton);
-
-		headerPanel.add(searchPanel, BorderLayout.SOUTH);
-
-		mainPanel.add(headerPanel, BorderLayout.NORTH);
-
-
-		// =====================================
-		// CURRENT WEATHER PANEL
-		// =====================================
-
-		JPanel weatherPanel = new JPanel(
-				new GridLayout(10, 2, 10, 10)
-				);
-
-		weatherPanel.setBorder(
-				BorderFactory.createCompoundBorder(
-						BorderFactory.createTitledBorder(
-								"CURRENT WEATHER"
-								),
-						BorderFactory.createEmptyBorder(
-								10, 15, 10, 15
-								)
-						)
-				);
-
-		locationLabel = new JLabel("-");
-		timeLabel = new JLabel("-");
-		conditionLabel = new JLabel("-");
-		temperatureLabel = new JLabel("-");
-		feelsLikeLabel = new JLabel("-");
-		humidityLabel = new JLabel("-");
-		windLabel = new JLabel("-");
-		precipitationLabel = new JLabel("-");
-		visibilityLabel = new JLabel("-");
-		uvLabel = new JLabel("-");
-
-		weatherPanel.add(new JLabel("Location:"));
-		weatherPanel.add(locationLabel);
-
-		weatherPanel.add(new JLabel("Local Time:"));
-		weatherPanel.add(timeLabel);
-
-		weatherPanel.add(new JLabel("Condition:"));
-		weatherPanel.add(conditionLabel);
-
-		weatherPanel.add(new JLabel("Temperature:"));
-		weatherPanel.add(temperatureLabel);
-
-		weatherPanel.add(new JLabel("Feels Like:"));
-		weatherPanel.add(feelsLikeLabel);
-
-		weatherPanel.add(new JLabel("Humidity:"));
-		weatherPanel.add(humidityLabel);
-
-		weatherPanel.add(new JLabel("Wind Speed:"));
-		weatherPanel.add(windLabel);
-
-		weatherPanel.add(new JLabel("Precipitation:"));
-		weatherPanel.add(precipitationLabel);
-
-		weatherPanel.add(new JLabel("Visibility:"));
-		weatherPanel.add(visibilityLabel);
-
-		weatherPanel.add(new JLabel("UV Index:"));
-		weatherPanel.add(uvLabel);
-
-
-		// =====================================
-		// HOURLY FORECAST PANEL
-		// =====================================
-
-		JPanel hourlyPanel = new JPanel(
-				new BorderLayout(10, 10)
-				);
-
-		hourlyPanel.setBorder(
-				BorderFactory.createCompoundBorder(
-						BorderFactory.createTitledBorder(
-								"HOURLY WEATHER FORECAST - NEXT 6 HOURS"
-								),
-						BorderFactory.createEmptyBorder(
-								10, 10, 10, 10
-								)
-						)
-				);
-
-		hourlyStatusLabel = new JLabel(
-				"Search a city to view hourly forecast."
-				);
-
-		hourlyStatusLabel.setHorizontalAlignment(
-				SwingConstants.CENTER
-				);
-
-		hourlyCardsPanel = new JPanel(
-				new GridLayout(1, 6, 10, 10)
-				);
-
-		hourlyCardsPanel.setPreferredSize(
-				new Dimension(950, 165)
-				);
-
-		hourlyPanel.add(
-				hourlyStatusLabel,
-				BorderLayout.NORTH
-				);
-
-		hourlyPanel.add(
-				hourlyCardsPanel,
-				BorderLayout.CENTER
-				);
-
-
-		// =====================================
-		// SPORTS RECOMMENDATION PANEL
-		// =====================================
-
-		JPanel recommendationPanel = new JPanel(
-				new BorderLayout(10, 10)
-				);
-
-		recommendationPanel.setBorder(
-				BorderFactory.createCompoundBorder(
-						BorderFactory.createTitledBorder(
-								"SPORTS RECOMMENDATIONS"
-								),
-						BorderFactory.createEmptyBorder(
-								10, 10, 10, 10
-								)
-						)
-				);
-
-		recommendationStatusLabel = new JLabel(
-				"Search a city to view sports recommendations."
-				);
-
-		recommendationStatusLabel.setHorizontalAlignment(
-				SwingConstants.CENTER
-				);
-
-		recommendationCardsPanel = new JPanel(
-				new GridLayout(0, 2, 10, 10)
-				);
-
-		recommendationPanel.add(
-				recommendationStatusLabel,
-				BorderLayout.NORTH
-				);
-
-		recommendationPanel.add(
-				recommendationCardsPanel,
-				BorderLayout.CENTER
-				);
-
-
-		// =====================================
-		// CONTENT PANEL
-		// =====================================
-
-		JPanel contentPanel = new JPanel();
-
-		contentPanel.setLayout(
-				new BoxLayout(
-						contentPanel,
-						BoxLayout.Y_AXIS
-						)
-				);
-
-		weatherPanel.setMaximumSize(
-				new Dimension(Integer.MAX_VALUE, 300)
-				);
-
-		hourlyPanel.setPreferredSize(
-				new Dimension(980, 220)
-				);
-
-		hourlyPanel.setMaximumSize(
-				new Dimension(Integer.MAX_VALUE, 250)
-				);
-
-		recommendationPanel.setPreferredSize(
-				new Dimension(980, 280)
-				);
-
-		recommendationPanel.setMaximumSize(
-				new Dimension(Integer.MAX_VALUE, 350)
-				);
-
-		contentPanel.add(weatherPanel);
-
-		contentPanel.add(
-				Box.createVerticalStrut(15)
-				);
-
-		contentPanel.add(hourlyPanel);
-
-		contentPanel.add(
-				Box.createVerticalStrut(15)
-				);
-
-		contentPanel.add(recommendationPanel);
-
-
-		// =====================================
-		// SCROLL PANE
-		// =====================================
-
-		JScrollPane scrollPane = new JScrollPane(contentPanel);
-
-		scrollPane.setVerticalScrollBarPolicy(
-				JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-				);
-
-		mainPanel.add(
-				scrollPane,
-				BorderLayout.CENTER
-				);
-
-
-		// =====================================
-		// BUTTON ACTION
-		// =====================================
-
-		searchButton.addActionListener(
-				e -> getWeather()
-				);
-
-		cityField.addActionListener(
-				e -> getWeather()
-				);
-
-		add(mainPanel);
+		JPanel root = new JPanel(new BorderLayout());
+		root.setBackground(UITheme.CANVAS);
+
+		// Compact single-row top bar with integrated search
+		JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+		topActions.setOpaque(false);
+		cityField = UITheme.createTextField(18);
+		cityField.setText("Bangi, Selangor");
+		cityField.setPreferredSize(new Dimension(210, 36));
+		searchButton = UITheme.primaryButton("Get Weather", VectorIcons.Type.SEARCH);
+		JButton backButton = UITheme.ghostButton("Back", VectorIcons.Type.ARROW_LEFT);
+		topActions.add(cityField);
+		topActions.add(searchButton);
+		topActions.add(backButton);
+
+		root.add(UITheme.createTopBar("Weather & Forecast", VectorIcons.Type.WEATHER, topActions), BorderLayout.NORTH);
+
+		// Workspace content
+		JPanel content = new JPanel();
+		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+		content.setBackground(UITheme.CANVAS);
+		content.setBorder(BorderFactory.createEmptyBorder(20, 22, 22, 22));
+
+		// Hero Current Weather Card (clear primary focal point: temperature + location)
+		JPanel heroCard = UITheme.createCard(new Insets(20, 24, 20, 24));
+		heroCard.setLayout(new BorderLayout(28, 0));
+		heroCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 165));
+
+		JPanel heroLeft = new JPanel();
+		heroLeft.setLayout(new BoxLayout(heroLeft, BoxLayout.Y_AXIS));
+		heroLeft.setOpaque(false);
+
+		locationLabel = new JLabel("Search a city");
+		locationLabel.setFont(UITheme.font(Font.BOLD, 16));
+		locationLabel.setForeground(UITheme.INK);
+		locationLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		timeLabel = new JLabel("Enter a city above to load current weather");
+		timeLabel.setFont(UITheme.font(Font.PLAIN, 12));
+		timeLabel.setForeground(UITheme.INK_MUTED);
+		timeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+		JPanel tempRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+		tempRow.setOpaque(false);
+		tempRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+		tempRow.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+
+		temperatureLabel = new JLabel("-- °C");
+		temperatureLabel.setFont(UITheme.font(Font.BOLD, 40));
+		temperatureLabel.setForeground(UITheme.INK);
+
+		conditionLabel = new JLabel("No readings yet");
+		conditionLabel.setFont(UITheme.font(Font.PLAIN, 14));
+		conditionLabel.setForeground(UITheme.INK_SECONDARY);
+
+		tempRow.add(temperatureLabel);
+		tempRow.add(conditionLabel);
+
+		heroLeft.add(locationLabel);
+		heroLeft.add(Box.createVerticalStrut(2));
+		heroLeft.add(timeLabel);
+		heroLeft.add(tempRow);
+
+		// Secondary 3x2 subtle stat tiles (no heavy borders)
+		feelsLikeLabel = createStatValue();
+		humidityLabel = createStatValue();
+		windLabel = createStatValue();
+		precipitationLabel = createStatValue();
+		visibilityLabel = createStatValue();
+		uvLabel = createStatValue();
+
+		JPanel metricsGrid = new JPanel(new GridLayout(2, 3, 10, 10));
+		metricsGrid.setOpaque(false);
+		metricsGrid.setPreferredSize(new Dimension(470, 118));
+		metricsGrid.add(createStatTile("FEELS LIKE", feelsLikeLabel));
+		metricsGrid.add(createStatTile("HUMIDITY", humidityLabel));
+		metricsGrid.add(createStatTile("WIND", windLabel));
+		metricsGrid.add(createStatTile("RAIN", precipitationLabel));
+		metricsGrid.add(createStatTile("VISIBILITY", visibilityLabel));
+		metricsGrid.add(createStatTile("UV INDEX", uvLabel));
+
+		heroCard.add(heroLeft, BorderLayout.CENTER);
+		heroCard.add(metricsGrid, BorderLayout.EAST);
+		content.add(heroCard);
+		content.add(Box.createVerticalStrut(14));
+
+		// Hourly Forecast Section
+		hourlyStatusLabel = new JLabel("Waiting for search");
+		hourlyStatusLabel.setFont(UITheme.font(Font.PLAIN, 12));
+		hourlyStatusLabel.setForeground(UITheme.INK_MUTED);
+		hourlyStatusLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
+
+		hourlyCardsPanel = new JPanel(new GridLayout(1, 6, 10, 0));
+		hourlyCardsPanel.setOpaque(false);
+		hourlyCardsPanel.setPreferredSize(new Dimension(960, 146));
+		showHourlyPlaceholder();
+
+		JPanel hourlyCard = UITheme.createSectionCard("Next 6 Hours", hourlyStatusLabel, hourlyCardsPanel);
+		hourlyCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 210));
+		content.add(hourlyCard);
+		content.add(Box.createVerticalStrut(14));
+
+		// Matched Sports Recommendations Section
+		recommendationStatusLabel = new JLabel("Auto-matched to current weather");
+		recommendationStatusLabel.setFont(UITheme.font(Font.PLAIN, 12));
+		recommendationStatusLabel.setForeground(UITheme.INK_MUTED);
+		recommendationStatusLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
+
+		recommendationCardsPanel = new JPanel(new GridLayout(0, 2, 12, 12));
+		recommendationCardsPanel.setOpaque(false);
+
+		JPanel recCard = UITheme.createSectionCard("Matched Activities", recommendationStatusLabel, recommendationCardsPanel);
+		recCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 320));
+		content.add(recCard);
+
+		JScrollPane scroll = new JScrollPane(content);
+		UITheme.styleCanvasScrollPane(scroll);
+		root.add(scroll, BorderLayout.CENTER);
+		add(root);
+
+		searchButton.addActionListener(e -> getWeather());
+		cityField.addActionListener(e -> getWeather());
+		backButton.addActionListener(e -> dispose());
 	}
 
+	private JLabel createStatValue() {
+		JLabel lbl = new JLabel("-");
+		lbl.setFont(UITheme.font(Font.BOLD, 16));
+		lbl.setForeground(UITheme.INK);
+		return lbl;
+	}
 
-	// =========================================
-	// GET WEATHER AND RECOMMENDATIONS
-	// =========================================
+	private JPanel createStatTile(String label, JLabel value) {
+		JPanel tile = UITheme.createSubtleTile(new Insets(9, 12, 9, 12));
+		tile.setLayout(new BoxLayout(tile, BoxLayout.Y_AXIS));
+		JLabel cap = UITheme.createMetaLabel(label);
+		cap.setFont(UITheme.font(Font.BOLD, 10));
+		cap.setAlignmentX(Component.LEFT_ALIGNMENT);
+		value.setAlignmentX(Component.LEFT_ALIGNMENT);
+		tile.add(cap);
+		tile.add(Box.createVerticalStrut(3));
+		tile.add(value);
+		return tile;
+	}
+
+	private void showHourlyPlaceholder() {
+		hourlyCardsPanel.removeAll();
+		for (int i = 0; i < 6; i++) {
+			JPanel ghost = UITheme.createSubtleTile(new Insets(12, 12, 12, 12));
+			ghost.setLayout(new BoxLayout(ghost, BoxLayout.Y_AXIS));
+			JLabel t = new JLabel("--:--");
+			t.setFont(UITheme.font(Font.BOLD, 13));
+			t.setForeground(UITheme.INK_MUTED);
+			JLabel v = new JLabel("-- °C");
+			v.setFont(UITheme.font(Font.BOLD, 18));
+			v.setForeground(new Color(180, 186, 196));
+			ghost.add(t);
+			ghost.add(Box.createVerticalStrut(18));
+			ghost.add(v);
+			hourlyCardsPanel.add(ghost);
+		}
+	}
 
 	private void getWeather() {
-
 		String city = cityField.getText().trim();
-
 		if (city.isEmpty()) {
-
-			JOptionPane.showMessageDialog(
-					this,
-					"Please enter a city name.",
-					"Input Error",
-					JOptionPane.WARNING_MESSAGE
-					);
-
+			JOptionPane.showMessageDialog(this, "Please enter a city name.", "Input Error", JOptionPane.WARNING_MESSAGE);
 			return;
 		}
 
 		searchButton.setEnabled(false);
 		searchButton.setText("Loading...");
+		hourlyStatusLabel.setText("Retrieving forecast...");
+		recommendationStatusLabel.setText("Updating...");
 
-		hourlyStatusLabel.setText(
-				"Retrieving hourly forecast..."
-				);
-
-		recommendationStatusLabel.setText(
-				"Generating sports recommendations..."
-				);
-
-		hourlyCardsPanel.removeAll();
-		recommendationCardsPanel.removeAll();
-
-		hourlyCardsPanel.revalidate();
-		hourlyCardsPanel.repaint();
-
-		recommendationCardsPanel.revalidate();
-		recommendationCardsPanel.repaint();
-
-
-		// =====================================
-		// BACKGROUND API REQUEST
-		// =====================================
-
-		SwingWorker<WeatherResult, Void> worker =
-				new SwingWorker<WeatherResult, Void>() {
-
+		SwingWorker<WeatherResult, Void> worker = new SwingWorker<WeatherResult, Void>() {
 			@Override
-			protected WeatherResult doInBackground()
-					throws Exception {
-
-				// Get current weather
-				WeatherData weather =
-						weatherService.getWeather(city);
-
-				// Get hourly forecast
-				List<HourlyForecast> hourlyForecasts =
-						weatherService.getHourlyForecast(city);
-
-				// Generate sports recommendations
-				List<SportsActivity> recommendations =
-						recommendationService.getRecommendations(weather);
-
-				return new WeatherResult(
-						weather,
-						hourlyForecasts,
-						recommendations
-						);
+			protected WeatherResult doInBackground() throws Exception {
+				WeatherData weather = weatherService.getWeather(city);
+				List<HourlyForecast> hourly = weatherService.getHourlyForecast(city);
+				List<SportsActivity> recs = recommendationService.getRecommendations(weather);
+				return new WeatherResult(weather, hourly, recs);
 			}
-
 
 			@Override
 			protected void done() {
-
 				try {
-
 					WeatherResult result = get();
+					WeatherData w = result.weather;
 
-					// =================================
-					// DISPLAY CURRENT WEATHER
-					// =================================
+					locationLabel.setText(w.getLocation());
+					timeLabel.setText("Local time  \u00b7  " + w.getLocalTime());
+					temperatureLabel.setText(String.format(Locale.US, "%.1f °C", w.getTemperature()));
+					conditionLabel.setText(w.getCondition());
+					feelsLikeLabel.setText(String.format(Locale.US, "%.1f °C", w.getFeelsLike()));
+					humidityLabel.setText(w.getHumidity() + "%");
+					windLabel.setText(String.format(Locale.US, "%.1f kph", w.getWindSpeed()));
+					precipitationLabel.setText(String.format(Locale.US, "%.2f mm", w.getPrecipitation()));
+					visibilityLabel.setText(String.format(Locale.US, "%.1f km", w.getVisibility()));
+					uvLabel.setText(String.format(Locale.US, "%.1f", w.getUvIndex()));
+					uvLabel.setForeground(w.getUvIndex() >= 8 ? UITheme.RISK : w.getUvIndex() >= 6 ? UITheme.WARN : UITheme.INK);
 
-					WeatherData weather = result.weather;
-
-					locationLabel.setText(
-							weather.getLocation()
-							);
-
-					timeLabel.setText(
-							weather.getLocalTime()
-							);
-
-					conditionLabel.setText(
-							weather.getCondition()
-							);
-
-					temperatureLabel.setText(
-							String.format(
-									Locale.US,
-									"%.1f °C",
-									weather.getTemperature()
-									)
-							);
-
-					feelsLikeLabel.setText(
-							String.format(
-									Locale.US,
-									"%.1f °C",
-									weather.getFeelsLike()
-									)
-							);
-
-					humidityLabel.setText(
-							weather.getHumidity() + "%"
-							);
-
-					windLabel.setText(
-							String.format(
-									Locale.US,
-									"%.1f kph",
-									weather.getWindSpeed()
-									)
-							);
-
-					precipitationLabel.setText(
-							String.format(
-									Locale.US,
-									"%.2f mm",
-									weather.getPrecipitation()
-									)
-							);
-
-					visibilityLabel.setText(
-							String.format(
-									Locale.US,
-									"%.1f km",
-									weather.getVisibility()
-									)
-							);
-
-					uvLabel.setText(
-							String.format(
-									Locale.US,
-									"%.1f",
-									weather.getUvIndex()
-									)
-							);
-
-
-					// =================================
-					// DISPLAY HOURLY FORECAST
-					// =================================
-
-					displayHourlyForecast(
-							result.hourlyForecasts
-							);
-
-
-					// =================================
-					// DISPLAY SPORTS RECOMMENDATIONS
-					// =================================
-
-					displayRecommendations(
-							result.recommendations
-							);
-
-
+					displayHourlyForecast(result.hourlyForecasts);
+					displayRecommendations(result.recommendations);
 				} catch (InterruptedException ex) {
-
 					Thread.currentThread().interrupt();
-
-					JOptionPane.showMessageDialog(
-							WeatherFrame.this,
-							"Weather request was interrupted."
-							);
-
 				} catch (ExecutionException ex) {
-
 					Throwable cause = ex.getCause();
-
-					String errorMessage =
-							cause != null
-							? cause.getMessage()
-									: ex.getMessage();
-
+					String msg = cause != null ? cause.getMessage() : ex.getMessage();
+					hourlyStatusLabel.setText("Request failed");
+					recommendationStatusLabel.setText("Unavailable");
 					JOptionPane.showMessageDialog(
 							WeatherFrame.this,
-							"Unable to retrieve weather data.\n"
-									+ errorMessage,
-									"Weather API Error",
-									JOptionPane.ERROR_MESSAGE
-							);
-
-					hourlyStatusLabel.setText(
-							"Unable to retrieve hourly forecast."
-							);
-
-					recommendationStatusLabel.setText(
-							"Unable to generate recommendations."
-							);
-
+							"Unable to retrieve weather data.\n" + msg,
+							"Weather API Error",
+							JOptionPane.ERROR_MESSAGE
+					);
 				} finally {
-
 					searchButton.setEnabled(true);
 					searchButton.setText("Get Weather");
 				}
 			}
 		};
-
 		worker.execute();
 	}
 
-
-	// =========================================
-	// DISPLAY HOURLY FORECAST
-	// =========================================
-
-	private void displayHourlyForecast(
-			List<HourlyForecast> forecasts) {
-
+	private void displayHourlyForecast(List<HourlyForecast> forecasts) {
 		hourlyCardsPanel.removeAll();
 
 		if (forecasts == null || forecasts.isEmpty()) {
-
-			hourlyStatusLabel.setText(
-					"No hourly forecast data available."
-					);
-
+			hourlyStatusLabel.setText("No forecast data");
+			showHourlyPlaceholder();
 			hourlyCardsPanel.revalidate();
 			hourlyCardsPanel.repaint();
-
 			return;
 		}
 
-		hourlyStatusLabel.setText(
-				"Showing " + forecasts.size()
-				+ " upcoming hourly forecasts."
-				);
+		hourlyStatusLabel.setText(forecasts.size() + " upcoming slots");
+		for (int i = 0; i < forecasts.size(); i++) {
+			HourlyForecast f = forecasts.get(i);
+			boolean isNow = (i == 0);
 
-		for (HourlyForecast forecast : forecasts) {
+			JPanel tile = UITheme.createSurface(
+					10,
+					isNow ? UITheme.ACCENT_SOFT : UITheme.SURFACE_SUBTLE,
+					isNow ? UITheme.ACCENT : null,
+					new Insets(12, 12, 12, 12)
+			);
+			tile.setLayout(new BoxLayout(tile, BoxLayout.Y_AXIS));
 
-			JPanel card = new JPanel();
-
-			card.setLayout(
-					new BoxLayout(
-							card,
-							BoxLayout.Y_AXIS
-							)
-					);
-
-			card.setBorder(
-					BorderFactory.createCompoundBorder(
-							BorderFactory.createLineBorder(
-									Color.LIGHT_GRAY
-									),
-							BorderFactory.createEmptyBorder(
-									8, 8, 8, 8
-									)
-							)
-					);
-
-			card.setBackground(
-					new Color(240, 248, 255)
-					);
-
-			// Format time
-			String time = forecast.getTime();
-
+			String time = f.getTime();
 			if (time != null && time.length() >= 16) {
 				time = time.substring(11, 16);
 			}
 
-			JLabel timeLabel = new JLabel(time);
+			JLabel lblTime = new JLabel(time);
+			lblTime.setFont(UITheme.font(Font.BOLD, 13));
+			lblTime.setForeground(isNow ? UITheme.ACCENT_DARK : UITheme.INK_SECONDARY);
 
-			timeLabel.setFont(
-					new Font("Arial", Font.BOLD, 15)
-					);
+			JLabel lblTemp = new JLabel(String.format(Locale.US, "%.1f°", f.getTemperature()));
+			lblTemp.setFont(UITheme.font(Font.BOLD, 22));
+			lblTemp.setForeground(UITheme.INK);
 
-			JLabel conditionLabel = new JLabel(
-					"<html><div style='width:115px;'>"
-							+ forecast.getCondition()
-							+ "</div></html>"
-					);
+			JLabel lblCond = new JLabel("<html><div style='width:105px;'>" + f.getCondition() + "</div></html>");
+			lblCond.setFont(UITheme.font(Font.PLAIN, 11));
+			lblCond.setForeground(UITheme.INK_MUTED);
 
-			JLabel temperatureLabel = new JLabel(
-					String.format(
-							Locale.US,
-							"%.1f °C",
-							forecast.getTemperature()
-							)
-					);
+			int rain = f.getChanceOfRain();
+			JLabel lblRain = new JLabel("Rain " + rain + "%  \u00b7  " + String.format(Locale.US, "%.0f kph", f.getWindSpeed()));
+			lblRain.setFont(UITheme.font(Font.BOLD, 11));
+			lblRain.setForeground(rain >= 60 ? UITheme.RISK : rain >= 35 ? UITheme.WARN : UITheme.GOOD_DARK);
 
-			JLabel windLabel = new JLabel(
-					String.format(
-							Locale.US,
-							"Wind: %.1f kph",
-							forecast.getWindSpeed()
-							)
-					);
-
-			JLabel humidityLabel = new JLabel(
-					"Humidity: "
-							+ forecast.getHumidity() + "%"
-					);
-
-			JLabel rainLabel = new JLabel(
-					"Rain: "
-							+ forecast.getChanceOfRain() + "%"
-					);
-
-			temperatureLabel.setFont(
-					new Font("Arial", Font.BOLD, 18)
-					);
-
-			temperatureLabel.setForeground(
-					new Color(0, 102, 204)
-					);
-
-			card.add(timeLabel);
-			card.add(Box.createVerticalStrut(8));
-			card.add(conditionLabel);
-			card.add(Box.createVerticalStrut(8));
-			card.add(temperatureLabel);
-			card.add(Box.createVerticalStrut(8));
-			card.add(windLabel);
-			card.add(Box.createVerticalStrut(5));
-			card.add(humidityLabel);
-			card.add(Box.createVerticalStrut(5));
-			card.add(rainLabel);
-
-			hourlyCardsPanel.add(card);
+			tile.add(lblTime);
+			tile.add(Box.createVerticalStrut(6));
+			tile.add(lblTemp);
+			tile.add(Box.createVerticalStrut(4));
+			tile.add(lblCond);
+			tile.add(Box.createVerticalGlue());
+			tile.add(lblRain);
+			hourlyCardsPanel.add(tile);
 		}
-
 		hourlyCardsPanel.revalidate();
 		hourlyCardsPanel.repaint();
 	}
 
-
-	// =========================================
-	// DISPLAY SPORTS RECOMMENDATIONS
-	// =========================================
-
-	private void displayRecommendations(
-			List<SportsActivity> recommendations) {
-
+	private void displayRecommendations(List<SportsActivity> recommendations) {
 		recommendationCardsPanel.removeAll();
 
 		if (recommendations == null || recommendations.isEmpty()) {
-
-			recommendationStatusLabel.setText(
-					"No sports recommendations available."
-					);
-
+			recommendationStatusLabel.setText("No matches");
 			recommendationCardsPanel.revalidate();
 			recommendationCardsPanel.repaint();
-
 			return;
 		}
 
-		recommendationStatusLabel.setText(
-				"Recommended activities based on current weather."
-				);
-
+		recommendationStatusLabel.setText(recommendations.size() + " suggested");
 		for (SportsActivity activity : recommendations) {
+			boolean indoor = activity.getActivityType().toLowerCase(Locale.US).contains("indoor");
+			JPanel tile = UITheme.createSubtleTile(new Insets(14, 16, 14, 16));
+			tile.setLayout(new BoxLayout(tile, BoxLayout.Y_AXIS));
 
-			JPanel card = new JPanel();
+			JPanel top = new JPanel(new BorderLayout(8, 0));
+			top.setOpaque(false);
+			top.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-			card.setLayout(
-					new BoxLayout(
-							card,
-							BoxLayout.Y_AXIS
-							)
-					);
+			JLabel name = new JLabel(activity.getActivityName());
+			name.setFont(UITheme.font(Font.BOLD, 14));
+			name.setForeground(UITheme.INK);
+			top.add(name, BorderLayout.WEST);
+			top.add(UITheme.createPill(
+					indoor ? "Indoor" : "Outdoor",
+					indoor ? UITheme.ACCENT_SOFT : UITheme.GOOD_SOFT,
+					indoor ? UITheme.ACCENT_DARK : UITheme.GOOD_DARK
+			), BorderLayout.EAST);
 
-			card.setBorder(
-					BorderFactory.createCompoundBorder(
-							BorderFactory.createLineBorder(
-									Color.LIGHT_GRAY
-									),
-							BorderFactory.createEmptyBorder(
-									10, 10, 10, 10
-									)
-							)
-					);
+			JLabel meta = new JLabel(activity.getDurationMinutes() + " min  \u00b7  " + activity.getDescription());
+			meta.setFont(UITheme.font(Font.PLAIN, 12));
+			meta.setForeground(UITheme.INK_SECONDARY);
+			meta.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-			JLabel nameLabel = new JLabel(
-					activity.getActivityName()
-					);
+			JLabel advice = new JLabel("<html><div style='width:340px;'>" + activity.getWeatherAdvice() + "</div></html>");
+			advice.setFont(UITheme.font(Font.PLAIN, 11));
+			advice.setForeground(UITheme.INK_MUTED);
+			advice.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-			nameLabel.setFont(
-					new Font("Arial", Font.BOLD, 16)
-					);
-
-			JLabel typeLabel = new JLabel(
-					"Type: " + activity.getActivityType()
-					);
-
-			JLabel descriptionLabel = new JLabel(
-					"<html><div style='width:250px;'>"
-							+ activity.getDescription()
-							+ "</div></html>"
-					);
-
-			JLabel durationLabel = new JLabel(
-					"Duration: "
-							+ activity.getDurationMinutes()
-							+ " minutes"
-					);
-
-			JLabel adviceLabel = new JLabel(
-					"<html><div style='width:250px;'>"
-							+ "Advice: "
-							+ activity.getWeatherAdvice()
-							+ "</div></html>"
-					);
-
-			card.add(nameLabel);
-			card.add(Box.createVerticalStrut(8));
-			card.add(typeLabel);
-			card.add(Box.createVerticalStrut(5));
-			card.add(descriptionLabel);
-			card.add(Box.createVerticalStrut(5));
-			card.add(durationLabel);
-			card.add(Box.createVerticalStrut(5));
-			card.add(adviceLabel);
-
-			recommendationCardsPanel.add(card);
+			tile.add(top);
+			tile.add(Box.createVerticalStrut(6));
+			tile.add(meta);
+			tile.add(Box.createVerticalStrut(4));
+			tile.add(advice);
+			recommendationCardsPanel.add(tile);
 		}
-
 		recommendationCardsPanel.revalidate();
 		recommendationCardsPanel.repaint();
 	}
 
-
-	// =========================================
-	// WEATHER RESULT CLASS
-	// =========================================
-
 	private static class WeatherResult {
+		private final WeatherData weather;
+		private final List<HourlyForecast> hourlyForecasts;
+		private final List<SportsActivity> recommendations;
 
-		private WeatherData weather;
-
-		private List<HourlyForecast> hourlyForecasts;
-
-		private List<SportsActivity> recommendations;
-
-		public WeatherResult(
-				WeatherData weather,
-				List<HourlyForecast> hourlyForecasts,
-				List<SportsActivity> recommendations) {
-
+		WeatherResult(WeatherData weather, List<HourlyForecast> hourlyForecasts, List<SportsActivity> recommendations) {
 			this.weather = weather;
 			this.hourlyForecasts = hourlyForecasts;
 			this.recommendations = recommendations;
