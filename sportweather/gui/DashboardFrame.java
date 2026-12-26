@@ -94,7 +94,7 @@ public class DashboardFrame extends JFrame {
 				() -> new EquipmentFrame()));
 		nav.add(Box.createVerticalStrut(3));
 		nav.add(createNavItem(VectorIcons.Type.BOOKINGS, "My Bookings", false,
-				this::showBookingsNotice));
+				() -> new BookingFrame(username).setVisible(true)));
 
 		sidebar.add(nav, BorderLayout.CENTER);
 
@@ -253,7 +253,7 @@ public class DashboardFrame extends JFrame {
 		kpiRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 88));
 		kpiRow.add(createKpiCard("SPORTS FACILITIES", String.valueOf(totalFacilities), availableFacilities + " currently available"));
 		kpiRow.add(createKpiCard("EQUIPMENT ITEMS", String.valueOf(totalEquipment), "Across all sport categories"));
-		kpiRow.add(createKpiCard("ACTIVE MODULES", "5 / 6", "Bookings pending integration"));
+		kpiRow.add(createKpiCard("ACTIVE MODULES", "6 / 6", "All modules connected"));
 
 		content.add(kpiRow);
 		content.add(Box.createVerticalStrut(22));
@@ -315,9 +315,9 @@ public class DashboardFrame extends JFrame {
 				VectorIcons.Type.BOOKINGS,
 				"My Bookings",
 				"Reserve courts, check conflicts,\nand track past bookings.",
-				"In Progress",
-				true,
-				this::showBookingsNotice
+				"Reserve",
+				false,
+				() -> new BookingFrame(username).setVisible(true)
 		));
 
 		content.add(grid);
@@ -350,14 +350,5 @@ public class DashboardFrame extends JFrame {
 		card.add(Box.createVerticalStrut(2));
 		card.add(sub);
 		return card;
-	}
-
-	private void showBookingsNotice() {
-		JOptionPane.showMessageDialog(
-				this,
-				"The My Bookings module is currently being developed by the team.\nIt will be linked here once integrated.",
-				"My Bookings",
-				JOptionPane.INFORMATION_MESSAGE
-		);
 	}
 }

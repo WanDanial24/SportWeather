@@ -3,6 +3,8 @@ package sportweather.gui;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.geom.Path2D;
+import sportweather.service.UserService;
+import sportweather.util.ServiceException;
 import sportweather.util.UITheme;
 import sportweather.util.VectorIcons;
 
@@ -10,6 +12,7 @@ public class LoginFrame extends JFrame {
 
 	private JTextField usernameField;
 	private JPasswordField passwordField;
+	private final UserService userService = new UserService();
 
 	public LoginFrame() {
 		setTitle("SportWeather - Sign In");
@@ -118,7 +121,7 @@ public class LoginFrame extends JFrame {
 		JPanel form = new JPanel();
 		form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 		form.setOpaque(false);
-		form.setPreferredSize(new Dimension(336, 326));
+		form.setPreferredSize(new Dimension(336, 392));
 
 		JLabel signInTitle = new JLabel("Sign in");
 		signInTitle.setFont(UITheme.font(Font.BOLD, 24));
@@ -126,7 +129,7 @@ public class LoginFrame extends JFrame {
 		signInTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
 		signInTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		JLabel signInHint = new JLabel("Enter any username and password to continue.");
+		JLabel signInHint = new JLabel("Sign in with your account to continue.");
 		signInHint.setFont(UITheme.font(Font.PLAIN, 13));
 		signInHint.setForeground(UITheme.INK_MUTED);
 		signInHint.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 16));
@@ -175,6 +178,19 @@ public class LoginFrame extends JFrame {
 		form.add(showPass);
 		form.add(Box.createVerticalStrut(20));
 		form.add(loginBtn);
+		form.add(Box.createVerticalStrut(10));
+
+		JButton registerBtn = UITheme.secondaryButton("Create new account", VectorIcons.Type.USER);
+		registerBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+		registerBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
+		form.add(registerBtn);
+		form.add(Box.createVerticalStrut(10));
+
+		JLabel demoHint = new JLabel("Demo account: iqbal / iqbal123");
+		demoHint.setFont(UITheme.font(Font.PLAIN, 11));
+		demoHint.setForeground(UITheme.INK_MUTED);
+		demoHint.setAlignmentX(Component.LEFT_ALIGNMENT);
+		form.add(demoHint);
 
 		rightPanel.add(form);
 
@@ -183,6 +199,7 @@ public class LoginFrame extends JFrame {
 		add(root);
 
 		loginBtn.addActionListener(e -> login());
+		registerBtn.addActionListener(e -> register());
 		usernameField.addActionListener(e -> passwordField.requestFocusInWindow());
 		passwordField.addActionListener(e -> login());
 	}
@@ -201,7 +218,85 @@ public class LoginFrame extends JFrame {
 			return;
 		}
 
+		try {
+			if (userService.login(username, password) == -1) {
+				JOptionPane.showMessageDialog(
+						this,
+						"Wrong username or password.",
+						"Login Failed",
+						JOptionPane.ERROR_MESSAGE
+				);
+				passwordField.setText("");
+				passwordField.requestFocusInWindow();
+				return;
+			}
+		} catch (ServiceException ex) {
+			JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+			return;
+		}
+
 		dispose();
 		new DashboardFrame(username).setVisible(true);
+	}
+
+	private void register() {
+		JTextField newUser = UITheme.createTextField(16);
+		JPasswordField newPass = UITheme.createPasswordField(16);
+		JPasswordField confirmPass = UITheme.createPasswordField(16);
+
+		Object[] form = {
+				"Username:", newUser,
+				"Password:", newPass,
+				"Confirm password:", confirmPass
+		};
+
+		int option = JOptionPane.showConfirmDialog(this, form, "Create Account",
+				JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+
+		if (option != JOptionPane.OK_OPTION) {
+			return;
+		}
+
+		String username = newUser.getText().trim();
+		String password = new String(newPass.getPassword());
+		String confirm = new String(confirmPass.getPassword());
+
+		if (username.isEmpty() || password.isEmpty()) {
+			JOptionPane.showMessageDialog(this, "Username and password are required.",
+					"Notice", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		if (username.contains("|") || username.contains(" ")) {
+			JOptionPane.showMessageDialog(this, "Username cannot contain spaces or the | character.",
+					"Notice", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		if (password.length() < 4) {
+			JOptionPane.showMessageDialog(this, "Password must be at least 4 characters.",
+					"Notice", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		if (!password.equals(confirm)) {
+			JOptionPane.showMessageDialog(this, "Passwords do not match.",
+					"Notice", JOptionPane.WARNING_MESSAGE);
+			return;
+		}
+
+		try {
+			if (userService.register(username, password)) {
+				usernameField.setText(username);
+				passwordField.setText("");
+				passwordField.requestFocusInWindow();
+				JOptionPane.showMessageDialog(this, "Account created. You can sign in now.");
+			} else {
+				JOptionPane.showMessageDialog(this, "That username is already taken.",
+						"Notice", JOptionPane.WARNING_MESSAGE);
+			}
+		} catch (ServiceException ex) {
+			JOptionPane.showMessageDialog(this, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+		}
 	}
 }
