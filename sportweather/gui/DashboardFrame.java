@@ -4,20 +4,29 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import sportweather.model.Booking;
 import sportweather.model.SportsFacility;
 import sportweather.service.EquipmentService;
 import sportweather.service.FacilityService;
+import sportweather.service.NotificationService;
+import sportweather.util.ServiceException;
 import sportweather.util.UITheme;
 import sportweather.util.VectorIcons;
 
 public class DashboardFrame extends JFrame {
 
 	private final String username;
+
+	private final NotificationService notificationService = new NotificationService();
+	private JButton notificationButton;
 
 	public DashboardFrame(String username) {
 		this.username = username;
@@ -34,6 +43,64 @@ public class DashboardFrame extends JFrame {
 		root.add(buildSidebar(), BorderLayout.WEST);
 		root.add(buildWorkspace(), BorderLayout.CENTER);
 		add(root);
+
+		// Keep the count correct after bookings change, and as time passes
+		Timer refreshTimer = new Timer(60_000, e -> refreshNotificationCount());
+		refreshTimer.start();
+
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowOpened(WindowEvent e) {
+				showLoginAlert();
+			}
+
+			@Override
+			public void windowActivated(WindowEvent e) {
+				refreshNotificationCount();
+			}
+
+			@Override
+			public void windowClosed(WindowEvent e) {
+				refreshTimer.stop();
+			}
+		});
+		refreshNotificationCount();
+	}
+
+	private void refreshNotificationCount() {
+		try {
+			LocalDateTime now = LocalDateTime.now();
+			long count = notificationService.getUpcoming(username).stream()
+					.filter(b -> NotificationService.needsAlert(b, now))
+					.count();
+			notificationButton.setText(count > 0 ? "Notifications (" + count + ")" : "Notifications");
+		} catch (ServiceException ex) {
+			notificationButton.setText("Notifications");
+		}
+	}
+
+	/** Opens the reminders once after login if a booking is within a week. */
+	private void showLoginAlert() {
+		try {
+			List<Booking> upcoming = notificationService.getUpcoming(username);
+			// the list is nearest first, so checking the first one is enough
+			if (!upcoming.isEmpty()
+					&& NotificationService.needsAlert(upcoming.get(0), LocalDateTime.now())) {
+				new NotificationDialog(this, username, upcoming).setVisible(true);
+			}
+		} catch (ServiceException ex) {
+			// the Notifications button reports the error when clicked
+		}
+	}
+
+	private void openNotifications() {
+		try {
+			new NotificationDialog(this, username, notificationService.getUpcoming(username))
+					.setVisible(true);
+		} catch (ServiceException ex) {
+			JOptionPane.showMessageDialog(this, ex.getMessage(),
+					"Notifications", JOptionPane.ERROR_MESSAGE);
+		}
 	}
 
 	private JPanel buildSidebar() {
@@ -209,7 +276,11 @@ public class DashboardFrame extends JFrame {
 		dateLbl.setForeground(UITheme.INK_MUTED);
 		JButton quickPlan = UITheme.primaryButton("Plan Play Time", VectorIcons.Type.PLANNER);
 		quickPlan.addActionListener(e -> new BestTimeFrame().setVisible(true));
+		notificationButton = UITheme.secondaryButton("Notifications", VectorIcons.Type.BELL);
+		notificationButton.addActionListener(e -> openNotifications());
+
 		rightMeta.add(dateLbl);
+		rightMeta.add(notificationButton);
 		rightMeta.add(quickPlan);
 
 		area.add(UITheme.createTopBar("Overview", null, rightMeta), BorderLayout.NORTH);
