@@ -32,7 +32,8 @@ public final class VectorIcons {
 		ALERT_WIND,
 		CHECK_CIRCLE,
 		USER,
-		CHEVRON_DOWN
+		CHEVRON_DOWN,
+		BELL
 	}
 
 	private VectorIcons() {
@@ -284,6 +285,17 @@ public final class VectorIcons {
 			case USER:
 				g.draw(new Ellipse2D.Double(8.2, 4, 7.6, 7.6));
 				g.draw(new Arc2D.Double(4.2, 13.5, 15.6, 11, 0, 180, Arc2D.OPEN));
+				break;
+
+			case BELL:
+				Path2D bell = new Path2D.Double();
+				bell.moveTo(4.5, 17);
+				bell.curveTo(7, 15, 6, 11, 6.5, 9);
+				bell.curveTo(7.5, 2.8, 16.5, 2.8, 17.5, 9);
+				bell.curveTo(18, 11, 17, 15, 19.5, 17);
+				bell.closePath();
+				g.draw(bell);
+				g.draw(new Arc2D.Double(9.8, 17, 4.4, 4, 180, 180, Arc2D.OPEN));
 				break;
 
 			case CHEVRON_DOWN:
