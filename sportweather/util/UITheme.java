@@ -834,4 +834,48 @@ public class UITheme {
 			}
 		}
 	}
+
+	private static java.util.List<Image> cachedAppIcons;
+
+	/**
+	 * Replaces the default Java Duke window/taskbar icon with the SportWeather mark.
+	 */
+	public static void applyAppIcon(Window window) {
+		if (window == null) {
+			return;
+		}
+		if (cachedAppIcons == null) {
+			cachedAppIcons = java.util.Arrays.asList(
+					renderAppIcon(16),
+					renderAppIcon(32),
+					renderAppIcon(64),
+					renderAppIcon(128)
+			);
+		}
+		window.setIconImages(cachedAppIcons);
+	}
+
+	/**
+	 * Renders a crisp rounded-square SportWeather icon at the given pixel size.
+	 */
+	public static BufferedImage renderAppIcon(int size) {
+		BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g2 = img.createGraphics();
+		g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+
+		float arc = size * 0.24f;
+		GradientPaint gp = new GradientPaint(0, 0, new Color(37, 117, 252), size, size, ACCENT_DARK);
+		g2.setPaint(gp);
+		g2.fill(new RoundRectangle2D.Float(0, 0, size, size, arc, arc));
+
+		int iconSize = Math.round(size * 0.64f);
+		int offset = (size - iconSize) / 2;
+		float stroke = size <= 20 ? 2.2f : 1.9f;
+		Icon mark = VectorIcons.of(VectorIcons.Type.BRAND_MARK, iconSize, Color.WHITE, stroke);
+		mark.paintIcon(null, g2, offset, offset);
+
+		g2.dispose();
+		return img;
+	}
 }

@@ -57,6 +57,7 @@ public class BestTimeFrame extends JFrame {
 		bestTimeService = new BestTimeService();
 
 		setTitle("SportWeather - Play Time & Safety Alerts");
+		UITheme.applyAppIcon(this);
 		setSize(1200, 860);
 		setMinimumSize(new Dimension(980, 680));
 		setLocationRelativeTo(null);

@@ -32,6 +32,7 @@ public class EquipmentFrame extends JFrame {
 
 	public EquipmentFrame() {
 		setTitle("SportWeather - Sports Equipment");
+		UITheme.applyAppIcon(this);
 		setSize(1100, 680);
 		setMinimumSize(new Dimension(940, 580));
 		setLocationRelativeTo(null);

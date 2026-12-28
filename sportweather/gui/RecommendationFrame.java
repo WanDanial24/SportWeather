@@ -26,6 +26,7 @@ public class RecommendationFrame extends JFrame {
 
 	public RecommendationFrame() {
 		setTitle("SportWeather - Sports Recommendation");
+		UITheme.applyAppIcon(this);
 		setSize(980, 680);
 		setMinimumSize(new Dimension(800, 540));
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

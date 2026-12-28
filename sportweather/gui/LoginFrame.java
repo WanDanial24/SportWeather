@@ -16,6 +16,7 @@ public class LoginFrame extends JFrame {
 
 	public LoginFrame() {
 		setTitle("SportWeather - Sign In");
+		UITheme.applyAppIcon(this);
 		setSize(900, 540);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setLocationRelativeTo(null);

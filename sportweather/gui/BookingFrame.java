@@ -65,6 +65,7 @@ public class BookingFrame extends JFrame {
 		this.username = username;
 
 		setTitle("SportWeather - My Bookings");
+		UITheme.applyAppIcon(this);
 		setSize(1240, 690);
 		setMinimumSize(new Dimension(1100, 620));
 		setLocationRelativeTo(null);

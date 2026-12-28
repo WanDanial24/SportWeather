@@ -47,6 +47,7 @@ public class WeatherFrame extends JFrame {
 		recommendationService = new SportsRecommendationService();
 
 		setTitle("SportWeather - Weather & Forecast");
+		UITheme.applyAppIcon(this);
 		setSize(1120, 750);
 		setMinimumSize(new Dimension(940, 620));
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

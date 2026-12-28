@@ -32,6 +32,7 @@ public class FacilitiesFrame extends JFrame {
 
 	public FacilitiesFrame() {
 		setTitle("SportWeather - Sports Facilities");
+		UITheme.applyAppIcon(this);
 		setSize(1100, 680);
 		setMinimumSize(new Dimension(940, 580));
 		setLocationRelativeTo(null);

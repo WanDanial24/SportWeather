@@ -32,6 +32,7 @@ public class DashboardFrame extends JFrame {
 		this.username = username;
 
 		setTitle("SportWeather - Dashboard");
+		UITheme.applyAppIcon(this);
 		setSize(1160, 720);
 		setMinimumSize(new Dimension(980, 620));
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
