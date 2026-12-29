@@ -116,6 +116,7 @@ public class NotificationDialog extends JDialog {
 		JLabel label = new JLabel(value);
 		label.setFont(UITheme.font(style, size));
 		label.setForeground(color);
+		label.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 14));
 		label.setAlignmentX(Component.LEFT_ALIGNMENT);
 		return label;
 	}

@@ -196,6 +196,7 @@ public class RecommendationFrame extends JFrame {
 			JLabel desc = new JLabel(activity.getDescription() + "  \u00b7  " + activity.getDurationMinutes() + " min");
 			desc.setFont(UITheme.font(Font.PLAIN, 13));
 			desc.setForeground(UITheme.INK_SECONDARY);
+			desc.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 24));
 			desc.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 			JLabel advice = new JLabel("<html>" + activity.getWeatherAdvice() + "</html>");

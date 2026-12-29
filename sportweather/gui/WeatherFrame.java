@@ -88,6 +88,7 @@ public class WeatherFrame extends JFrame {
 		locationLabel = new JLabel("Search a city");
 		locationLabel.setFont(UITheme.font(Font.BOLD, 16));
 		locationLabel.setForeground(UITheme.INK);
+		locationLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 16));
 		locationLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 		timeLabel = new JLabel("Enter a city above to load current weather");
@@ -150,7 +151,7 @@ public class WeatherFrame extends JFrame {
 		hourlyCardsPanel.setPreferredSize(new Dimension(960, 146));
 		showHourlyPlaceholder();
 
-		JPanel hourlyCard = UITheme.createSectionCard("Next 6 Hours", hourlyStatusLabel, hourlyCardsPanel);
+		JPanel hourlyCard = UITheme.createSectionCard("Next 6 Hours  ", hourlyStatusLabel, hourlyCardsPanel);
 		hourlyCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 210));
 		content.add(hourlyCard);
 		content.add(Box.createVerticalStrut(14));
@@ -356,17 +357,21 @@ public class WeatherFrame extends JFrame {
 
 			JPanel top = new JPanel(new BorderLayout(8, 0));
 			top.setOpaque(false);
+			top.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
 			top.setAlignmentX(Component.LEFT_ALIGNMENT);
 
 			JLabel name = new JLabel(activity.getActivityName());
 			name.setFont(UITheme.font(Font.BOLD, 14));
 			name.setForeground(UITheme.INK);
-			top.add(name, BorderLayout.WEST);
-			top.add(UITheme.createPill(
+			JPanel pillWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+			pillWrap.setOpaque(false);
+			pillWrap.add(UITheme.createPill(
 					indoor ? "Indoor" : "Outdoor",
 					indoor ? UITheme.ACCENT_SOFT : UITheme.GOOD_SOFT,
 					indoor ? UITheme.ACCENT_DARK : UITheme.GOOD_DARK
-			), BorderLayout.EAST);
+			));
+			top.add(name, BorderLayout.WEST);
+			top.add(pillWrap, BorderLayout.EAST);
 
 			JLabel meta = new JLabel(activity.getDurationMinutes() + " min  \u00b7  " + activity.getDescription());
 			meta.setFont(UITheme.font(Font.PLAIN, 12));

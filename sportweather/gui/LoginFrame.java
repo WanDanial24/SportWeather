@@ -190,6 +190,7 @@ public class LoginFrame extends JFrame {
 		JLabel demoHint = new JLabel("Demo account: iqbal / iqbal123");
 		demoHint.setFont(UITheme.font(Font.PLAIN, 11));
 		demoHint.setForeground(UITheme.INK_MUTED);
+		demoHint.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 20));
 		demoHint.setAlignmentX(Component.LEFT_ALIGNMENT);
 		form.add(demoHint);
 
